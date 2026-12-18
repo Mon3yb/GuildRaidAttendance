@@ -58,6 +58,7 @@ Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later
 - r97-retail.10: received roster and raid log data (ask, progress and data messages) is ignored unless the sender is named in the guild info `#GRA:` line (`GRA:IsTrustedSender`, short-name match, case-insensitive). Test admin mode does not make you trusted for others. Members on other GRA builds do not have this check.
 - r97-retail.11: `#GRA:` entries may carry a realm (`Kara-Blackhand` = only that realm, `Kara` = any realm; realm compared without spaces/dashes/apostrophes/case). Used for both admin detection and trusted senders; spaces after commas are fine now.
 - r97-retail.12: Help list highlights the selected page (white text with a yellow ">").
+- r97-retail.13: CSV import rejects non-numeric docked minutes (was silently ignored) and keeps quoted notes with line breaks as one row.
 
 ## Testing
 Mock-client load test (`harness/` in the project files folder): loads every file in TOC order

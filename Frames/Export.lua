@@ -523,6 +523,23 @@ function GRA:ParseImportDate(s)
 end
 
 -- "20:15" / "20.15" / "2015" -> minutes after midnight
+-- split text into records; a newline inside a quoted field stays part of the record
+local function SplitCSVRecords(text)
+    text = (text or ""):gsub("\r\n", "\n"):gsub("\r", "\n")
+    local records, start, inQuote = {}, 1, false
+    for i = 1, #text + 1 do
+        local c = text:sub(i, i)
+        if c == '"' then
+            inQuote = not inQuote -- an escaped "" toggles twice
+        elseif (c == "\n" and not inQuote) or c == "" then
+            local rec = text:sub(start, i - 1)
+            if strtrim(rec) ~= "" then records[#records + 1] = rec end
+            start = i + 1
+        end
+    end
+    return records
+end
+
 local function ParseClock(s)
     s = strtrim(s or "")
     if s == "" then return end
@@ -550,10 +567,7 @@ end
 -- returns rows, errors, unknown names
 function GRA:ParseAttendanceCSV(text)
     local rows, errors, unknown = {}, {}, {}
-    local lines = {}
-    for line in (text or ""):gsub("\r\n", "\n"):gsub("\r", "\n"):gmatch("[^\n]+") do
-        if strtrim(line) ~= "" then lines[#lines + 1] = line end
-    end
+    local lines = SplitCSVRecords(text)
     if #lines == 0 then return rows, errors, unknown end
 
     local first = lines[1]
@@ -578,9 +592,14 @@ function GRA:ParseAttendanceCSV(text)
         local d = GRA:ParseImportDate(r.date)
         local status = STATUS_MAP[(r.status or ""):lower()]
         local join, leave = ParseClock(r.join), ParseClock(r.leave)
-        local docked = tonumber(r.docked or "") or (r.docked and r.docked ~= "" and false) or nil
+        -- nil = empty, false = not a number (reported below)
+        local docked
+        if r.docked and strtrim(r.docked) ~= "" then
+            docked = tonumber(strtrim(r.docked))
+            if not docked or docked < 0 then docked = false end
+        end
         local bench = r.bench and (STATUS_MAP[r.bench:lower()] == "PRESENT" or STATUS_MAP[r.bench:lower()] == "BENCH")
-        if not status and (r.status or "") == "" and (join or docked) then status = "PRESENT" end
+        if not status and (r.status or "") == "" and (join or docked ~= nil) then status = "PRESENT" end
 
         if not d then
             errors[#errors + 1] = L["line %d: date \"%s\" not understood"]:format(ln, r.date or "")
