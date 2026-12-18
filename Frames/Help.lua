@@ -31,18 +31,29 @@ list:SetSpacing("p", 7)
 -- list:SetHyperlinksEnabled(true)
 list:SetHyperlinkFormat("|H%s|h|cFF80E600%s|r|h")
 
-list:SetText([[
-    <html><body>
-    <p></p>
-    <p><a href="ABOUT:560">|cffff3030]]..L["Credits"]..[[|r</a></p>
-    <p><a href="GET_STARTED:480">]]..L["Get Started"]..[[</a></p>
-    <p><a href="START_TRACKING">]]..L["Start Tracking"]..[[</a></p>
-    <p><a href="ROSTER:420">]]..L["Roster"]..[[</a></p>
-    <p><a href="RAID_LOGS:450">]]..L["Raid Logs"]..[[</a></p>
-    <p><a href="EDIT_ATTENDANCE">]]..L["Edit Attendance"]..[[</a></p>
-    <p><a href="SLASH_COMMANDS">]]..L["Slash Commands"]..[[</a></p>
-    </body></html>
-]])
+-- private fix-up: the list is rebuilt on click so the selected page is highlighted
+local LIST_ITEMS = {
+    {"ABOUT:560", L["Credits"], "|cffff3030"},
+    {"GET_STARTED:480", L["Get Started"]},
+    {"START_TRACKING", L["Start Tracking"]},
+    {"ROSTER:420", L["Roster"]},
+    {"RAID_LOGS:450", L["Raid Logs"]},
+    {"EDIT_ATTENDANCE", L["Edit Attendance"]},
+    {"SLASH_COMMANDS", L["Slash Commands"]},
+}
+local function SetListSelected(selected)
+    local html = "<html><body><p></p>"
+    for _, item in ipairs(LIST_ITEMS) do
+        local page = strsplit(":", item[1])
+        local label = (item[3] or "") .. item[2] .. (item[3] and "|r" or "")
+        if page == selected then
+            label = "|cffFFD100> |r|cffffffff" .. item[2] .. "|r"
+        end
+        html = html .. '<p><a href="' .. item[1] .. '">' .. label .. "</a></p>"
+    end
+    list:SetText(html .. "</body></html>")
+end
+SetListSelected("ABOUT")
 
 --------------------------------------------------------
 -- content
@@ -124,6 +135,7 @@ copyEB:SetScript("OnEditFocusLost", function() copyEB:Hide() end)
 
 list:SetScript("OnHyperlinkClick", function(self, linkData, link, button)
     local page, height = strsplit(":", linkData)
+    SetListSelected(page)
     content:SetHeight(height or 400)
     contentScroll:ResetScroll()
     contentScroll:ResetHeight()
