@@ -43,6 +43,7 @@ Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later
 
 ## Update 3 (r97-retail.3)
 - Appearance: the original's unfinished, always-empty "Frame Size" dropdown is hidden; Frame Scale moved up.
+- r97-retail.4: "Archived Logs (BETA)" button label shortened to "Archived Logs" (was cut off).
 
 ## Testing
 Mock-client load test (`harness/` in the project files folder): loads every file in TOC order

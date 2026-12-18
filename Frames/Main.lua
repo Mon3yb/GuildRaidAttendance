@@ -127,7 +127,7 @@ buttons["raidLogsBtn"]:SetScript("OnClick", function()
 	gra.archivedLogsFrame:Hide()
 end)
 
-buttons["archivedLogsBtn"] = GRA:CreateButton(gra.mainFrame, L["Archived Logs"].." (BETA)", "red", {100, 20}, "GRA_FONT_SMALL")
+buttons["archivedLogsBtn"] = GRA:CreateButton(gra.mainFrame, L["Archived Logs"], "red", {100, 20}, "GRA_FONT_SMALL")
 buttons["archivedLogsBtn"]:SetPoint("LEFT", buttons["raidLogsBtn"], "RIGHT", 5, 0)
 buttons["archivedLogsBtn"]:SetScript("OnClick", function()
 	HighlightButton("archivedLogsBtn")
