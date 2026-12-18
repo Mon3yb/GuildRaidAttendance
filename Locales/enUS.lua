@@ -111,8 +111,9 @@ select(2, ...).L = setmetatable({
 		<img src="Interface\AddOns\GuildRaidAttendance\Media\Help\loot_distr_3.tga" height="256" align="center"/>
 	]],
 	["ARSeason"] = "AR Season",
-	["r97-retail.6"] = [[
-		<h1>Private retail fix-up, updates 3 to 6</h1>
+	["r97-retail.7"] = [[
+		<h1>Private retail fix-up, updates 3 to 7</h1>
+		<p>The accept button of edit boxes (rename etc.) shows a real checkmark instead of an empty square.</p>
 		<p>Role icons now use the game's own role icons.</p>
 		<p>Alts on the attendance sheet are indented and marked with a grey line.</p>
 		<p>Evokers are supported: the Roster Editor no longer stays empty when the roster has an Evoker.</p>

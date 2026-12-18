@@ -807,8 +807,13 @@ function GRA:CreatePopupEditBox(parent, width, height, onClick)
 			gra.popupEditBox:Hide()
 		end)
 
-		local acceptBtn = GRA:CreateButton(gra.popupEditBox, "√", "green", {height-2, height-2}, "GRA_FONT_SMALL")
+		-- private fix-up: the "√" glyph is missing from the font (showed as a box), use the game's checkmark
+		local acceptBtn = GRA:CreateButton(gra.popupEditBox, "", "green", {height-2, height-2}, "GRA_FONT_SMALL")
 		gra.popupEditBox.acceptBtn = acceptBtn
+		local check = acceptBtn:CreateTexture(nil, "OVERLAY")
+		check:SetAtlas("common-icon-checkmark")
+		check:SetPoint("CENTER")
+		check:SetSize(height-8, height-8)
 		acceptBtn:SetPoint("RIGHT", cancelBtn, "LEFT", 1, 0)
 
 		eb:SetPoint("TOPLEFT", 1, -1)

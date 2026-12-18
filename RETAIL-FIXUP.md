@@ -46,6 +46,7 @@ Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later
 - r97-retail.4: "Archived Logs (BETA)" button label shortened to "Archived Logs" (was cut off).
 - r97-retail.5: Evoker added to the class order and roster editor roles (the editor stayed empty with an Evoker in the roster); class sorts tolerate unknown classes.
 - r97-retail.6: role icons (sheet, roster editor, member counts) use Blizzard atlases `roleicon-tiny-*` instead of the 16px BLPs, which looked broken in the roster editor. Alt rows on the sheet are indented with a grey marker line and a dimmer role icon.
+- r97-retail.7: popup edit box accept button used a "√" glyph the font lacks (showed as a green box); now the `common-icon-checkmark` atlas.
 
 ## Testing
 Mock-client load test (`harness/` in the project files folder): loads every file in TOC order
