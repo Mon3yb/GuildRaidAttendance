@@ -1,0 +1,70 @@
+# GuildRaidAttendance r97: private retail fix-up
+
+GuildRaidAttendance is by enderneko (KevinSK). The original is **all rights reserved**
+(see LICENSE.txt): this copy is modified for private use only. Do not rename it and do not
+publish or share it without the author's explicit permission.
+
+Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later commits
+(Oct 2022, "Update libs"/"Update widgets") already start an unfinished rewrite and do not load.
+
+## What changed
+- Removed: EPGP, DKP, loot recording ("Details/Loots" tab, Record Loot, Award/Credit/Penalize),
+  loot distribution tool, float buttons, the version-check broadcast, `/gra loot`.
+  `raidInfo.system` is always forced to "" (old EPGP/DKP data in SavedVariables is ignored, not deleted).
+- Kept: raid tracking (join/leave times, bosses), attendance sheet, raid logs, attendance editor
+  (status, join/leave time, note per member), archive, roster import/edit, alts, sending roster/logs
+  to raid members, CSV export.
+- Export: new **Notes** column (per member; overall export prefixes each note with its date; alt
+  notes are tagged with the alt's name). Loots column removed. CSV fields are quoted when needed.
+- Retail 12.1.7 API: `C_AddOns.GetAddOnMetadata`, `C_GuildInfo.GetMOTD/GetInfoText/SetNote`,
+  `LocalizedClassList`, `GetPhysicalScreenSize` (LibPixelPerfect 3), LibGuildNotes 2 (no classic
+  guild frame hooks), Font `SetFont` with flags, no `OnTooltipSetItem`, `SetJustifyV("MIDDLE")`,
+  numeric `LE_PARTY_CATEGORY_HOME`, guild roster rank filter that doesn't rely on sort order,
+  secret-value guards on raid roster names (Midnight).
+- Libraries: LibStub, CallbackHandler-1.0, AceComm-3.0 (ChatThrottleLib v32), AceSerializer-3.0
+  from Ace3 (Dec 2026); LibDataBroker-1.1; LibDBIcon-1.0 r55. LibItemUpgradeInfo dropped.
+- Original bugs fixed on the way: AR 60/AR 90 header right-click sort, member details for alts,
+  a few accidental globals.
+
+## Update 2 (r97-retail.2)
+- `/gra testadmin`: admin rights for this character without a `#GRA:` line in the guild info
+  (saved per character in `GRA_Variables.testAdmin`). Test admins may import group members who are
+  not in the guild. Turning it off needs a `/reload` to hide admin buttons.
+- Config > Date Columns: a day is saved as soon as it is ticked; the arrow "apply" button is gone.
+- Tooltips: Minimal Mode, one for the whole Date Columns area, one for the whole Attendance Rate
+  Columns area (explains each column, including Sit Out).
+- **Season** rate column (sheet, sortable; CSV "AR Season"). The game only exposes the current
+  Mythic+ season ID (`C_MythicPlus.GetCurrentSeason`), so start dates live in
+  `raidInfo.seasons[id] = "YYYYMMDD"` and are sent with the roster. A newly seen season starts on the
+  newest built-in date (EU/US Midnight S1 + S2) that is in the past and after every recorded start,
+  otherwise on the day it is first seen. Admins edit dates in Config > Misc > Seasons (DD.MM.YYYY).
+- Help: "About" is now a **Credits** page (first in the list) saying GRA is outdated and no longer
+  maintained, with credits, libraries and the license; no "get help/updates" links.
+
+## Update 3 (r97-retail.3)
+- Appearance: the original's unfinished, always-empty "Frame Size" dropdown is hidden; Frame Scale moved up.
+- r97-retail.4: "Archived Logs (BETA)" button label shortened to "Archived Logs" (was cut off).
+- r97-retail.5: Evoker added to the class order and roster editor roles (the editor stayed empty with an Evoker in the roster); class sorts tolerate unknown classes.
+- r97-retail.6: role icons (sheet, roster editor, member counts) use Blizzard atlases `roleicon-tiny-*` instead of the 16px BLPs, which looked broken in the roster editor. Alt rows on the sheet are indented with a grey marker line and a dimmer role icon.
+- r97-retail.7: popup edit box accept button used a "√" glyph the font lacks (showed as a green box); now the `common-icon-checkmark` atlas.
+- r97-retail.8: `/gra testlogs` (admin) fills the configured raid days of the weeks the sheet shows with fake logs (`testData = true`; mixed present/late/early/bench/on leave/absent with notes, alts sometimes attend instead of mains) and moves the sheet start date back; `/gra testlogs clear` removes only those logs.
+- r97-retail.9: **CSV attendance import** (Config > Roster > Import CSV, admin). Paste rows
+  `Date, Name, Status, Note, Join, Leave, Docked, Bench` (header optional, any order, English/German header names;
+  comma, semicolon or tab). Status: present/late/absent/leave/bench (+ German words). Dates `18.12.2026`,
+  `2026-12-04`, `12/18/26` (slash = month/day like GRA's export). Names match roster full or short names.
+  "Check" previews (rows, new/existing days, unknown names, errors); "Import" writes. New days get every roster
+  member as absent first; existing days only change the listed members. Docked minutes without a join time
+  become a later join, so the minute-based rate drops.
+- r97-retail.10: received roster and raid log data (ask, progress and data messages) is ignored unless the sender is named in the guild info `#GRA:` line (`GRA:IsTrustedSender`, short-name match, case-insensitive). Test admin mode does not make you trusted for others. Members on other GRA builds do not have this check.
+- r97-retail.11: `#GRA:` entries may carry a realm (`Kara-Blackhand` = only that realm, `Kara` = any realm; realm compared without spaces/dashes/apostrophes/case). Used for both admin detection and trusted senders; spaces after commas are fine now.
+- r97-retail.12: Help list highlights the selected page (white text with a yellow ">").
+- r97-retail.13: CSV import rejects non-numeric docked minutes (was silently ignored) and keeps quoted notes with line breaks as one row.
+
+## Testing
+Mock-client load test (`harness/` in the project files folder): loads every file in TOC order
+against the 12.1.7 API lists (Ketho BlizzardInterfaceResources `live`) and runs tracking, boss,
+leave, notes, sheet, logs, config, export, comm and slash-command flows. Not yet tested in game.
+
+## Side by side with RaidAttendance
+No clashes: `/gra` vs `/ra`, `GRA_*` vs `RaidAttendanceDB` SavedVariables, different addon-message
+prefixes and frame names. Both ask to track when you enter a raid.

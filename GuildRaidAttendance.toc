@@ -1,0 +1,59 @@
+## Interface: 120107
+## Title: |cff80FF00Guild|r Raid Attendance
+## Notes: Keeps track of raid attendance for guild. Private retail fix-up (attendance and export only, no EPGP/DKP/loot).
+## Notes-zhCN: 记录公会活动出勤。
+## Version: r97-retail.13
+## Author: KevinSK (enderneko)
+## X-Modified: private retail fix-up, not for redistribution
+## SavedVariables: GRA_A_RaidLogs, GRA_A_Archived, GRA_A_Roster, GRA_A_Config, GRA_A_Variables
+## SavedVariablesPerCharacter: GRA_RaidLogs, GRA_Archived, GRA_Roster, GRA_Config, GRA_Variables
+
+## IconTexture: Interface\AddOns\GuildRaidAttendance\Media\minimap
+## Category: Raid
+## X-Email: kevin.liyang@live.com
+## X-Website: https://www.curseforge.com/wow/addons/guild-raid-attendance
+## X-Issues: https://github.com/enderneko/GuildRaidAttendance/issues
+
+embeds.xml
+
+Core.lua
+Revise.lua
+
+Locales\enUS.lua
+Locales\zhCN.lua
+
+Utils.lua
+CustomEvents.lua
+Comm.lua
+Track.lua
+Seasons.lua
+
+Widgets\TooltipTemplate.xml
+Widgets\Tooltip.lua
+Widgets\Widgets.lua
+Widgets\ScrollFrame.lua
+Widgets\Popups.lua
+Widgets\DropDownMenu.lua
+Widgets\ContextMenu.lua
+
+Frames\Main.lua
+Frames\Appearance.lua
+Frames\Seasons.lua
+Frames\GetStarted.lua
+Frames\Attendance.lua
+Frames\Calender.lua
+Frames\AttendanceEditor.lua
+Frames\NewRaidLog.lua
+Frames\RaidLogsArchiveFrame.lua
+Frames\RaidLogsEditFrame.lua
+Frames\RaidLogs.lua
+Frames\ArchivedLogs.lua
+Frames\Config.lua
+Frames\RosterEditor.lua
+Frames\MemberAttendance.lua
+Frames\Import.lua
+Frames\Export.lua
+Frames\Profiles.lua
+Frames\Help.lua
+Frames\WhatsNew.lua
+
