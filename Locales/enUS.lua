@@ -111,8 +111,9 @@ select(2, ...).L = setmetatable({
 		<img src="Interface\AddOns\GuildRaidAttendance\Media\Help\loot_distr_3.tga" height="256" align="center"/>
 	]],
 	["ARSeason"] = "AR Season",
-	["r97-retail.12"] = [[
-		<h1>Private retail fix-up, updates 3 to 12</h1>
+	["r97-retail.13"] = [[
+		<h1>Private retail fix-up, updates 3 to 13</h1>
+		<p>CSV import: docked minutes that are not a number are reported instead of ignored, and quoted notes may contain line breaks.</p>
 		<p>Help highlights the page you are reading.</p>
 		<p>#GRA: entries can name a realm: "Kara-Blackhand" only matches Kara on Blackhand, "Kara" matches any realm.</p>
 		<p>Roster and raid log data is only accepted from members named in the #GRA: line of the guild info (test admins do not count).</p>
