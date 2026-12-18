@@ -2,7 +2,7 @@
 ## Title: |cff80FF00Guild|r Raid Attendance
 ## Notes: Keeps track of raid attendance for guild. Private retail fix-up (attendance and export only, no EPGP/DKP/loot).
 ## Notes-zhCN: 记录公会活动出勤。
-## Version: r97-retail.1
+## Version: r97-retail.2
 ## Author: KevinSK (enderneko)
 ## X-Modified: private retail fix-up, not for redistribution
 ## SavedVariables: GRA_A_RaidLogs, GRA_A_Archived, GRA_A_Roster, GRA_A_Config, GRA_A_Variables
@@ -26,6 +26,7 @@ Utils.lua
 CustomEvents.lua
 Comm.lua
 Track.lua
+Seasons.lua
 
 Widgets\TooltipTemplate.xml
 Widgets\Tooltip.lua
@@ -37,6 +38,7 @@ Widgets\ContextMenu.lua
 
 Frames\Main.lua
 Frames\Appearance.lua
+Frames\Seasons.lua
 Frames\GetStarted.lua
 Frames\Attendance.lua
 Frames\Calender.lua

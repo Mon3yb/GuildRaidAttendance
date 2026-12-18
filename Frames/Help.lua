@@ -34,13 +34,13 @@ list:SetHyperlinkFormat("|H%s|h|cFF80E600%s|r|h")
 list:SetText([[
     <html><body>
     <p></p>
+    <p><a href="ABOUT:560">|cffff3030]]..L["Credits"]..[[|r</a></p>
     <p><a href="GET_STARTED:480">]]..L["Get Started"]..[[</a></p>
     <p><a href="START_TRACKING">]]..L["Start Tracking"]..[[</a></p>
     <p><a href="ROSTER:420">]]..L["Roster"]..[[</a></p>
     <p><a href="RAID_LOGS:450">]]..L["Raid Logs"]..[[</a></p>
     <p><a href="EDIT_ATTENDANCE">]]..L["Edit Attendance"]..[[</a></p>
     <p><a href="SLASH_COMMANDS">]]..L["Slash Commands"]..[[</a></p>
-    <p><a href="ABOUT">]]..L["About"]..[[</a></p>
     </body></html>
 ]])
 
@@ -77,31 +77,39 @@ content:SetHyperlinkFormat("|H%s|h"..gra.colors.yellow.s.."%s|r|h")
 --     </body></html>
 -- ]])
 
+-- private retail fix-up: credits page instead of "how to get help and updates"
 local about = [[
     <html><body>
     <p></p>
-    <p>]]..L["Click on |cffffd100yellow text|r to copy it."]..[[</p>
-    <h1>]]..L["Author"]..[[</h1>
+    <h1>|cffff3030]]..L["Outdated and no longer maintained"]..[[|r</h1>
+    <p>]]..L["GuildRaidAttendance was last released as r97 (January 2021, Shadowlands). Its author stopped updating it and no new versions will come."]..[[</p>
+    <p></p>
+    <p>]]..L["This copy (%s) is an unofficial private fix-up that only makes attendance tracking and CSV export work on retail again. EPGP, DKP and the loot tools were removed."]:format(C_AddOns.GetAddOnMetadata(addonName, "Version") or "?")..[[</p>
+    <p></p>
+    <p>|cffff3030]]..L["Please do not report problems with this copy to the original author, and do not expect updates from the links below."]..[[|r</p>
+    <br/>
+    <h1>]]..L["Credits"]..[[</h1>
+    <p>]]..L["Original addon, design and code"]..[[: |cff80FF00enderneko (KevinSK)|r</p>
     <img src="Interface\AddOns\GuildRaidAttendance\Media\author" height="16" align="left"/>
     <p></p>
     <p></p>
-    <p><a href="link">]]..C_AddOns.GetAddOnMetadata(addonName, "X-Email")..[[</a></p>
-    <br/>
-    <h1>]]..L["Websites"]..[[</h1>
-    <img src="Interface\AddOns\GuildRaidAttendance\Media\curseforge-logo" height="16" align="left"/>
-    <p></p>
-    <p></p>
+    <p>]]..L["Original pages (archive, click to copy)"]..[[:</p>
     <p><a href="link">]]..C_AddOns.GetAddOnMetadata(addonName, "X-Website")..[[</a></p>
-    <p></p>
-    <p>]]..L["Please leave me a pm on curseforge if you want to help with the localization."]..[[</p>
-    <p></p>
-    <p>]]..L["Submit a ticket here %s, let me know what you need or what bugs you've found."]:format([[<a href="link">]]..C_AddOns.GetAddOnMetadata(addonName, "X-Issues")..[[</a>]])..[[</p>
+    <p><a href="link">https://github.com/enderneko/GuildRaidAttendance</a></p>
     <br/>
-    <h1>]]..L["Translators"]..[[</h1>
+    <h1>]]..L["Libraries"]..[[</h1>
+    <p>Ace3 (AceComm-3.0, AceSerializer-3.0), LibStub, CallbackHandler-1.0: Ace3 team</p>
+    <p>LibCompress: jjsheets, Galmok</p>
+    <p>LibDataBroker-1.1: tekkub; LibDBIcon-1.0: funkehdude</p>
+    <p>LibSmoothStatusBar-1.0: ckknight</p>
+    <p>LibPixelPerfect, LibGuildNotes: enderneko</p>
+    <br/>
+    <h1>]]..L["License"]..[[</h1>
+    <p>]]..L["GuildRaidAttendance is all rights reserved by its author. This copy was modified for private use only. Do not upload or share it."]..[[</p>
     </body></html>
 ]]
 
-content:SetHeight(390)
+content:SetHeight(560)
 content:SetText(about)
 
 --------------------------------------------------------

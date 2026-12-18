@@ -242,7 +242,7 @@ importBtn:SetScript("OnClick", function()
 	for n, t in pairs(modified) do
 		GRA:Debug(n .. " " .. GRA:GetLocalizedClassName(t.class) .. " (" .. (t.checked and "imported" or "removed") .. ")")
 		if t.checked then  -- show this player
-			if LGN:IsInGuild(n) then
+			if LGN:IsInGuild(n) or GRA_Variables["testAdmin"] then -- test admin may import anyone
 				-- create new
 				_G[GRA_R_Roster][n] = {["class"]=t.class, ["role"]="DPS"}
 			else

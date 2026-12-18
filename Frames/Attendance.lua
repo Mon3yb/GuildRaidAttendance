@@ -81,7 +81,7 @@ local function SetRowPoints()
 	attendanceFrame.scrollFrame:ResetScroll()
 end
 
-local SortSheetByName, SortSheetByClass, SortSheetByATT, SortSheetByATT30, SortSheetByATT60, SortSheetByATT90, SortSheetByAR, SortSheetByAR30, SortSheetByAR60, SortSheetByAR90, SortSheetBySR, SortSheetBySO
+local SortSheetByName, SortSheetByClass, SortSheetByATT, SortSheetByATT30, SortSheetByATT60, SortSheetByATT90, SortSheetByAR, SortSheetByAR30, SortSheetByAR60, SortSheetByAR90, SortSheetBySR, SortSheetBySO, SortSheetByARS, SortSheetByATTS
 
 -- sort by the given row fields in order ("-field" = ascending, otherwise descending), then by name
 local function SortBy(key, ...)
@@ -130,13 +130,15 @@ SortSheetByAR30 = function() SortBy("ar30", "ar30", "att30", "arLifetime", "attL
 SortSheetByAR60 = function() SortBy("ar60", "ar60", "att60", "arLifetime", "attLifetime") end
 SortSheetByAR90 = function() SortBy("ar90", "ar90", "att90", "arLifetime", "attLifetime") end
 SortSheetBySR = function() SortBy("sr", "sitOutRate", "sitOut") end
+SortSheetByARS = function() SortBy("arS", "arSeason", "attSeason", "arLifetime", "attLifetime") end
+SortSheetByATTS = function() SortBy("attS", "attSeason", "arSeason", "attLifetime", "arLifetime") end
 SortSheetBySO = function() SortBy("so", "sitOut", "sitOutRate") end
 
 local sorters = {
 	name = SortSheetByName, class = SortSheetByClass,
 	att = SortSheetByATT, att30 = SortSheetByATT30, att60 = SortSheetByATT60, att90 = SortSheetByATT90,
 	ar = SortSheetByAR, ar30 = SortSheetByAR30, ar60 = SortSheetByAR60, ar90 = SortSheetByAR90,
-	sr = SortSheetBySR, so = SortSheetBySO,
+	sr = SortSheetBySR, so = SortSheetBySO, arS = SortSheetByARS, attS = SortSheetByATTS,
 }
 
 local function SortSheet(key)
@@ -338,6 +340,20 @@ ar90Text:SetScript("OnClick", function(self, button)
 	end
 end)
 
+local seasonText = GRA:CreateGrid(headerFrame, 50, "Season", nil, false, L["Sort: "], "|cffFFD100" .. L["Left-Click: "] .. "|cffFFFFFF" .. L["Sort attendance sheet by attendance rate (this season)."] .. "\n|cffFFD100" .. L["Right-Click: "] .. "|cffFFFFFF" .. L["Sort attendance sheet by attendance (this season)."])
+seasonText:GetFontString():ClearAllPoints()
+seasonText:GetFontString():SetPoint("BOTTOM", 0, 1)
+seasonText:RegisterForClicks("LeftButtonUp", "RightButtonUp")
+seasonText:SetScript("OnClick", function(self, button)
+	if button == "LeftButton" then
+		SortSheetByARS()
+		GRA:Print(L["Sort attendance sheet by attendance rate (this season)."])
+	elseif button == "RightButton" then
+		SortSheetByATTS()
+		GRA:Print(L["Sort attendance sheet by attendance (this season)."])
+	end
+end)
+
 local arLifetimeText = GRA:CreateGrid(headerFrame, 50, "AR", nil, false, L["Sort: "], "|cffFFD100" .. L["Left-Click: "] .. "|cffFFFFFF" .. L["Sort attendance sheet by attendance rate (lifetime)."] .. "\n|cffFFD100" .. L["Right-Click: "] .. "|cffFFFFFF" .. L["Sort attendance sheet by attendance (lifetime)."])
 arLifetimeText:GetFontString():ClearAllPoints()
 arLifetimeText:GetFontString():SetPoint("BOTTOM", 0, 1)
@@ -466,6 +482,15 @@ function GRA:SetColumns()
 		ar90Text:Hide()
 	end
 
+	if GRA_Variables["columns"]["AR_Season"] then
+		seasonText:SetPoint("LEFT", lastColumn, "RIGHT", -1, 0)
+		seasonText:Show()
+		newWidth = newWidth + gra.size.grid_others - 1
+		lastColumn = seasonText
+	else
+		seasonText:Hide()
+	end
+
 	if GRA_Variables["columns"]["AR_Lifetime"] then
 		arLifetimeText:SetPoint("LEFT", lastColumn, "RIGHT", -1, 0)
 		arLifetimeText:Show()
@@ -509,12 +534,14 @@ ShowAR = function()
 		local att60 = _G[GRA_R_Roster][row.name]["att60"] or {0, 0, 0, 0, 0}
 		local att90 = _G[GRA_R_Roster][row.name]["att90"] or {0, 0, 0, 0, 0}
 		local attLifetime = _G[GRA_R_Roster][row.name]["attLifetime"] or {0, 0, 0, 0, 0, 0}
+		local attSeason = _G[GRA_R_Roster][row.name]["attSeason"] or {0, 0, 0, 0, 0}
 		
 		-- attendance count
 		row.att30 = att30[1]
 		row.att60 = att60[1]
 		row.att90 = att90[1]
 		row.attLifetime = attLifetime[1]
+		row.attSeason = attSeason[1]
 		row.sitOut = attLifetime[6]
 
 		-- attendance rate
@@ -522,12 +549,14 @@ ShowAR = function()
 		row.ar60 = tonumber(format("%.1f", att60[5]))
 		row.ar90 = tonumber(format("%.1f", att90[5]))
 		row.arLifetime = tonumber(format("%.1f", attLifetime[5]))
+		row.arSeason = tonumber(format("%.1f", attSeason[5]))
 		row.sitOutRate = attLifetime[6] == 0 and 0 or tonumber(format("%.1f", attLifetime[6] / attLifetime[1] * 100))
 
 		row.ar30Grid:SetText(row.ar30 .. "%")
 		row.ar60Grid:SetText(row.ar60 .. "%")
 		row.ar90Grid:SetText(row.ar90 .. "%")
 		row.arLifetimeGrid:SetText(row.arLifetime .. "%")
+		row.seasonGrid:SetText(row.arSeason .. "%")
 		row.sitOutGrid:SetText(row.sitOutRate .. "%" )
 		
 		-- tooltip
@@ -584,6 +613,30 @@ ShowAR = function()
 			GRA_Tooltip:Show()
 		end)
 		row.ar90Grid:HookScript("OnLeave", function() GRA_Tooltip:Hide() end)
+
+		row.seasonGrid:HookScript("OnEnter", function(self)
+			GRA_Tooltip:SetOwner(self, "ANCHOR_NONE")
+			GRA_Tooltip:SetPoint("BOTTOMRIGHT", self, "BOTTOMLEFT", 1, 0)
+			GRA_Tooltip:AddLine(GRA:GetClassColoredName(row.name))
+			local start = GRA:GetSeasonStart()
+			if start then
+				GRA_Tooltip:AddLine("|cff999999" .. L["Season"] .. " " .. GRA:GetCurrentSeasonID() .. ", " .. L["since"] .. " " .. GRA:FormatSeasonDate(start))
+			else
+				GRA_Tooltip:AddLine("|cff999999" .. L["Season not known yet."])
+			end
+			if attSeason[3] and attSeason[3] ~= 0 then
+				GRA_Tooltip:AddDoubleLine(L["Present"] .. ": ", "|cff00ff00" .. attSeason[1] .. " |cffffff00(" .. attSeason[3] .. ")")
+			else
+				GRA_Tooltip:AddDoubleLine(L["Present"] .. ": ", "|cff00ff00" .. attSeason[1])
+			end
+			if attSeason[4] and attSeason[4] ~= 0 then
+				GRA_Tooltip:AddDoubleLine(L["Absent"] .. ": ", "|cffff0000" .. attSeason[2] .. " |cffff00ff(" .. attSeason[4] .. ")")
+			else
+				GRA_Tooltip:AddDoubleLine(L["Absent"] .. ": ", "|cffff0000" .. attSeason[2])
+			end
+			GRA_Tooltip:Show()
+		end)
+		row.seasonGrid:HookScript("OnLeave", function() GRA_Tooltip:Hide() end)
 
 		row.arLifetimeGrid:HookScript("OnEnter", function(self)
 			GRA_Tooltip:SetOwner(self, "ANCHOR_NONE")
@@ -1075,6 +1128,11 @@ GRA:RegisterEvent("GRA_ROSTER", "AttendanceFrame_RosterUpdate", function()
 	GRA:ShowAttendanceSheet()
 end)
 
+-- new season or edited start date: admins recalculate the rates
+GRA:RegisterEvent("GRA_SEASON", "AttendanceFrame_SeasonUpdate", function()
+	if gra.isAdmin then CalcAR() end
+end)
+
 -----------------------------------------
 -- script
 -----------------------------------------
@@ -1135,6 +1193,8 @@ function attendanceFrame:Resize()
 	ar60Text:SetSize(gra.size.grid_others, gra.size.height)
 	ar90Text:SetSize(gra.size.grid_others, gra.size.height)
 	arLifetimeText:SetSize(gra.size.grid_others, gra.size.height)
+	seasonText:SetSize(gra.size.grid_others, gra.size.height)
+	sitOutText:SetSize(gra.size.grid_others, gra.size.height)
 	-- scroll
 	attendanceFrame.scrollFrame:SetScrollStep(gra.size.height-1)
 	attendanceFrame.scrollFrame:Resize(-gra.size.height-5, gra.size.height)

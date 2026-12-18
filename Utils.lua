@@ -14,6 +14,18 @@ end
 -- #GRA:admin1,admin2
 -- permission control
 function GRA:IsAdmin()
+	-- private fix-up: "/gra testadmin" makes this character an admin without a #GRA: line (for testing)
+	if GRA_Variables and GRA_Variables["testAdmin"] then
+		gra.admins = {UnitName("player")}
+		gra.isAdmin = true
+		GRA:FireEvent("GRA_PERMISSION", true)
+		if GRA_Variables["minimalMode"] then
+			GRA:FireEvent("GRA_MINI", false)
+			GRA_Variables["minimalMode"] = false
+		end
+		return true
+	end
+
 	local info = C_GuildInfo.GetInfoText()
 	if not info or info == "" then
 		-- GRA:Debug("|cff87CEEBGRA:IsAdmin: |rfailed")
@@ -704,7 +716,8 @@ end
 -- calc AR and Loots
 function GRA:CalcAtendanceRateAndLoots(from, to, progressBar, saveToSV)
 	local today = GRA:Date()
-	local logsNumber, logsNumber30, logsNumber60, logsNumber90 = 0, 0, 0, 0
+	local logsNumber, logsNumber30, logsNumber60, logsNumber90, logsNumberSeason = 0, 0, 0, 0, 0
+	local seasonStart = GRA:GetSeasonStart() -- "YYYYMMDD" or nil
 
 	for d, _ in pairs(_G[GRA_R_RaidLogs]) do
 		if from and to then
@@ -716,6 +729,7 @@ function GRA:CalcAtendanceRateAndLoots(from, to, progressBar, saveToSV)
 			if dateOffset < 30 then logsNumber30 = logsNumber30 + 1 end
 			if dateOffset < 60 then logsNumber60 = logsNumber60 + 1 end
 			if dateOffset < 90 then logsNumber90 = logsNumber90 + 1 end
+			if seasonStart and d >= seasonStart then logsNumberSeason = logsNumberSeason + 1 end
 			logsNumber = logsNumber + 1
 		end
 	end
@@ -739,6 +753,7 @@ function GRA:CalcAtendanceRateAndLoots(from, to, progressBar, saveToSV)
 				["30"] = {0, 0, 0, 0, 0},
 				["60"] = {0, 0, 0, 0, 0},
 				["90"] = {0, 0, 0, 0, 0},
+				["season"] = {0, 0, 0, 0, 0},
 				["lifetime"] = {0, 0, 0, 0, 0, 0},
 				["dailyAttendance"] = {}, -- joinTime / leaveTime
 			}
@@ -810,6 +825,13 @@ function GRA:CalcAtendanceRateAndLoots(from, to, progressBar, saveToSV)
 							playerAtts[name]["lifetime"][6] = playerAtts[name]["lifetime"][6] + 1
 						end
 						
+						if seasonStart and d >= seasonStart then
+							playerAtts[name]["season"][1] = playerAtts[name]["season"][1] + 1
+							playerAtts[name]["season"][5] = playerAtts[name]["season"][5] + ar
+							if att == "PARTIAL" then
+								playerAtts[name]["season"][3] = playerAtts[name]["season"][3] + 1
+							end
+						end
 						if dateOffset < 90 then
 							playerAtts[name]["90"][1] = playerAtts[name]["90"][1] + 1
 							playerAtts[name]["90"][5] = playerAtts[name]["90"][5] + ar
@@ -838,6 +860,12 @@ function GRA:CalcAtendanceRateAndLoots(from, to, progressBar, saveToSV)
 							playerAtts[name]["lifetime"][4] = playerAtts[name]["lifetime"][4] + 1
 						end
 
+						if seasonStart and d >= seasonStart then
+							playerAtts[name]["season"][2] = playerAtts[name]["season"][2] + 1
+							if att == "ONLEAVE" then
+								playerAtts[name]["season"][4] = playerAtts[name]["season"][4] + 1
+							end
+						end
 						if dateOffset < 90 then
 							playerAtts[name]["90"][2] = playerAtts[name]["90"][2] + 1
 							if att == "ONLEAVE" then
@@ -874,11 +902,13 @@ function GRA:CalcAtendanceRateAndLoots(from, to, progressBar, saveToSV)
 				playerAtts[name]["30"][5] = (playerAtts[name]["30"][5] == 0) and 0 or (playerAtts[name]["30"][5] / (playerAtts[name]["30"][1] + playerAtts[name]["30"][2]) * 100)
 				playerAtts[name]["60"][5] = (playerAtts[name]["60"][5] == 0) and 0 or (playerAtts[name]["60"][5] / (playerAtts[name]["60"][1] + playerAtts[name]["60"][2]) * 100)
 				playerAtts[name]["90"][5] = (playerAtts[name]["90"][5] == 0) and 0 or (playerAtts[name]["90"][5] / (playerAtts[name]["90"][1] + playerAtts[name]["90"][2]) * 100)
+				playerAtts[name]["season"][5] = (playerAtts[name]["season"][5] == 0) and 0 or (playerAtts[name]["season"][5] / (playerAtts[name]["season"][1] + playerAtts[name]["season"][2]) * 100)
 				playerAtts[name]["lifetime"][5] = (playerAtts[name]["lifetime"][5] == 0) and 0 or (playerAtts[name]["lifetime"][5] / (playerAtts[name]["lifetime"][1] + playerAtts[name]["lifetime"][2]) * 100)
 			else -- method B: AR = PRESENT / ALL RAID DAYS
 				playerAtts[name]["30"][5] = (playerAtts[name]["30"][5] == 0) and 0 or (playerAtts[name]["30"][5] / logsNumber30 * 100)
 				playerAtts[name]["60"][5] = (playerAtts[name]["60"][5] == 0) and 0 or (playerAtts[name]["60"][5] / logsNumber60 * 100)
 				playerAtts[name]["90"][5] = (playerAtts[name]["90"][5] == 0) and 0 or (playerAtts[name]["90"][5] / logsNumber90 * 100)
+				playerAtts[name]["season"][5] = (playerAtts[name]["season"][5] == 0) and 0 or (playerAtts[name]["season"][5] / logsNumberSeason * 100)
 				playerAtts[name]["lifetime"][5] = (playerAtts[name]["lifetime"][5] == 0) and 0 or (playerAtts[name]["lifetime"][5] / logsNumber * 100)
 			end
 
@@ -887,6 +917,7 @@ function GRA:CalcAtendanceRateAndLoots(from, to, progressBar, saveToSV)
 				t["att30"] = playerAtts[name]["30"]
 				t["att60"] = playerAtts[name]["60"]
 				t["att90"] = playerAtts[name]["90"]
+				t["attSeason"] = playerAtts[name]["season"]
 				t["attLifetime"] = playerAtts[name]["lifetime"]
 				t["loots"] = playerLoots[name]
 			end

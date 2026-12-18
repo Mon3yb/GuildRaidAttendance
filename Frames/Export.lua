@@ -46,7 +46,7 @@ columnsText:SetPoint("TOPLEFT", 5, -50)
 
 -- create cbs
 local function CreateCheckButtons()
-    columns = {"AR", "AR30", "AR60", "AR90", "SR", "Present", "Late/LeaveEarly", "Absent", "OnLeave", "SitOut", "Notes", "DailyAttendance"}
+    columns = {"AR", "AR30", "AR60", "AR90", "ARSeason", "SR", "Present", "Late/LeaveEarly", "Absent", "OnLeave", "SitOut", "Notes", "DailyAttendance"}
     for _, c in ipairs(columns) do
         cbs[c] = GRA:CreateCheckButton(exportFrame, L[c], nil, function(checked)
             if checked then
@@ -136,6 +136,7 @@ local function ShowOverallLayout()
     
     cbs["Late/LeaveEarly"]:Show()   cbs["Late/LeaveEarly"]:SetPoint("TOP", cbs["Present"], 0, -20)
     cbs["Notes"]:Show()             cbs["Notes"]:SetPoint("LEFT", cbs["Late/LeaveEarly"], 130, 0)
+    cbs["ARSeason"]:Show()          cbs["ARSeason"]:SetPoint("LEFT", cbs["Notes"], 65, 0)
 end
 
 local function ShowSingleDayLayout()
@@ -211,7 +212,7 @@ local function LoadDropDown()
     -- wipe(toItems)
 end
 
-local COLUMN_ORDER = {"AR", "AR30", "AR60", "AR90", "SR", "Present", "Late/LeaveEarly", "Absent", "OnLeave", "SitOut", "Notes", "DailyAttendance"}
+local COLUMN_ORDER = {"AR", "AR30", "AR60", "AR90", "ARSeason", "SR", "Present", "Late/LeaveEarly", "Absent", "OnLeave", "SitOut", "Notes", "DailyAttendance"}
 local function SortColumn()
     table.sort(columns, function(a, b)
 		return GRA:GetIndex(COLUMN_ORDER, a) < GRA:GetIndex(COLUMN_ORDER, b)
@@ -302,6 +303,7 @@ local function PrepareResult()
                     ["AR30"] = tonumber(format("%.1f", t["att30"][5])) .. "%",
                     ["AR60"] = tonumber(format("%.1f", t["att60"][5])) .. "%",
                     ["AR90"] = tonumber(format("%.1f", t["att90"][5])) .. "%",
+                    ["ARSeason"] = tonumber(format("%.1f", (t["attSeason"] or {0, 0, 0, 0, 0})[5])) .. "%",
                     ["SR"] = t["attLifetime"][6] == 0 and "0%" or (tonumber(format("%.1f", t["attLifetime"][6] / t["attLifetime"][1] * 100)) .. "%"),
                     ["Present"] = t["attLifetime"][1],
                     ["Absent"] = t["attLifetime"][2],

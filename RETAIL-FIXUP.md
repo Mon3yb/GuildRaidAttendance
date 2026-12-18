@@ -26,6 +26,21 @@ Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later
 - Original bugs fixed on the way: AR 60/AR 90 header right-click sort, member details for alts,
   a few accidental globals.
 
+## Update 2 (r97-retail.2)
+- `/gra testadmin`: admin rights for this character without a `#GRA:` line in the guild info
+  (saved per character in `GRA_Variables.testAdmin`). Test admins may import group members who are
+  not in the guild. Turning it off needs a `/reload` to hide admin buttons.
+- Config > Date Columns: a day is saved as soon as it is ticked; the arrow "apply" button is gone.
+- Tooltips: Minimal Mode, one for the whole Date Columns area, one for the whole Attendance Rate
+  Columns area (explains each column, including Sit Out).
+- **Season** rate column (sheet, sortable; CSV "AR Season"). The game only exposes the current
+  Mythic+ season ID (`C_MythicPlus.GetCurrentSeason`), so start dates live in
+  `raidInfo.seasons[id] = "YYYYMMDD"` and are sent with the roster. A newly seen season starts on the
+  newest built-in date (EU/US Midnight S1 + S2) that is in the past and after every recorded start,
+  otherwise on the day it is first seen. Admins edit dates in Config > Misc > Seasons (DD.MM.YYYY).
+- Help: "About" is now a **Credits** page (first in the list) saying GRA is outdated and no longer
+  maintained, with credits, libraries and the license; no "get help/updates" links.
+
 ## Testing
 Mock-client load test (`harness/` in the project files folder): loads every file in TOC order
 against the 12.1.7 API lists (Ketho BlizzardInterfaceResources `live`) and runs tracking, boss,

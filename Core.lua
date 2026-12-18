@@ -332,6 +332,7 @@ function frame:ADDON_LOADED(arg1)
 				["Sit_Out"] = false,
 			}
 		end
+		if type(GRA_Variables["columns"]["AR_Season"]) ~= "boolean" then GRA_Variables["columns"]["AR_Season"] = false end
 
 		-- sort
 		if type(GRA_Variables["sortKey"]) ~= "string" then GRA_Variables["sortKey"] = "name" end
@@ -409,6 +410,22 @@ function SlashCmdList.GUILDRAIDATTENDANCE(msg, editbox)
 		gra.mainFrame:ClearAllPoints()
 		gra.mainFrame:SetPoint("CENTER")
 		gra.mainFrame:Show()
+	elseif command == "testadmin" then
+		GRA_Variables["testAdmin"] = not GRA_Variables["testAdmin"]
+		if GRA_Variables["testAdmin"] then
+			GRA:Print(E.L["Test admin mode is |cff00ff00on|r for this character. Type /gra testadmin again to turn it off."])
+			GRA:IsAdmin()
+		else
+			GRA:Print(E.L["Test admin mode is |cffff0000off|r. Admin rights come from the #GRA: line in the guild info again. Type /reload to hide the admin buttons."])
+			gra.isAdmin = nil
+			if IsInGuild() then
+				GRA:CheckPermissions()
+			else
+				gra.admins = {}
+				gra.isAdmin = false
+				GRA:FireEvent("GRA_PERMISSION", false)
+			end
+		end
 	elseif command == "resetsize" then
 		-- TODO: 
 	else

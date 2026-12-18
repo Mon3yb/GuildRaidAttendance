@@ -44,6 +44,17 @@ local rosterUserMinimalModeCB = GRA:CreateCheckButton(rosterUserFrame, L["Minima
 	confirm:SetPoint("TOP", 0, -45)
 end, "GRA_FONT_SMALL")
 rosterUserMinimalModeCB:SetPoint("TOPLEFT")
+rosterUserMinimalModeCB:SetScript("OnEnter", function(self)
+	GRA_Tooltip:SetOwner(self, "ANCHOR_NONE")
+	GRA_Tooltip:SetPoint("TOPRIGHT", self, "TOPLEFT", -8, 0)
+	GRA_Tooltip:AddLine(L["Minimal Mode"])
+	GRA_Tooltip:AddLine(L["Shows only the attendance rate columns, without date columns, raid logs or archived logs."], 1, 1, 1, true)
+	GRA_Tooltip:AddLine(L["Use it if you only want to see the rates an admin sends you."], 1, 1, 1, true)
+	GRA_Tooltip:AddLine(gra.colors.firebrick.s .. L["You cannot receive raid logs in this mode."], 1, 1, 1, true)
+	GRA_Tooltip:SetWidth(260)
+	GRA_Tooltip:Show()
+end)
+rosterUserMinimalModeCB:SetScript("OnLeave", function() GRA_Tooltip:Hide() end)
 
 local rosterUserLastUpdatedText = rosterUserFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
 rosterUserLastUpdatedText:SetJustifyH("LEFT")
@@ -116,13 +127,27 @@ daysFrame:SetSize(configFrame:GetWidth()-10, 42)
 daysFrame:SetPoint("TOPLEFT", sheetSection, 0, -33)
 
 local days = {} -- {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}
-days[1] = GRA:CreateCheckButton(daysFrame, L["Sun"], nil, nil, "GRA_FONT_SMALL")
-days[2] = GRA:CreateCheckButton(daysFrame, L["Mon"], nil, nil, "GRA_FONT_SMALL")
-days[3] = GRA:CreateCheckButton(daysFrame, L["Tue"], nil, nil, "GRA_FONT_SMALL")
-days[4] = GRA:CreateCheckButton(daysFrame, L["Wed"], nil, nil, "GRA_FONT_SMALL")
-days[5] = GRA:CreateCheckButton(daysFrame, L["Thu"], nil, nil, "GRA_FONT_SMALL")
-days[6] = GRA:CreateCheckButton(daysFrame, L["Fri"], nil, nil, "GRA_FONT_SMALL")
-days[7] = GRA:CreateCheckButton(daysFrame, L["Sat"], nil, nil, "GRA_FONT_SMALL")
+-- private fix-up: a day is saved as soon as it is ticked (the old arrow "apply" button is gone)
+local function SaveDays()
+	local temp = {}
+	for i = 1, 7 do
+		if days[i]:GetChecked() then -- checked
+			table.insert(temp, i)
+		end
+	end
+	if #temp == 0 then -- select none
+		temp = {gra.RAID_LOCKOUTS_RESET}
+		days[gra.RAID_LOCKOUTS_RESET]:SetChecked(true) -- force
+	end
+	_G[GRA_R_Config]["raidInfo"]["days"] = temp
+	GRA:Debug("raidInfo: " .. GRA:TableToString(temp))
+
+	GRA:ShowAttendanceSheet()
+end
+local dayNames = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}
+for i = 1, 7 do
+	days[i] = GRA:CreateCheckButton(daysFrame, L[dayNames[i]], nil, SaveDays, "GRA_FONT_SMALL")
+end
 
 -- highlight the RAID_LOCKOUTS_RESET day
 days[gra.RAID_LOCKOUTS_RESET].label:SetTextColor(1, .2, .2)
@@ -140,29 +165,6 @@ for i = 1, 7 do
 	temp = (temp == 7) and 1 or (temp + 1)
 end
 -----------------------------------------
-
-local setBtn = GRA:CreateButton(configFrame, "", nil, {18, 18}, "GRA_FONT_SMALL")
--- setBtn:SetPoint("TOPRIGHT", daysFrame, "BOTTOMRIGHT", 0, -2)
-setBtn:SetPoint("BOTTOMRIGHT", daysFrame, -27, 3)
-setBtn:SetNormalTexture([[Interface\AddOns\GuildRaidAttendance\Media\RefreshArrow]])
-setBtn:SetPushedTexture([[Interface\AddOns\GuildRaidAttendance\Media\RefreshArrowPushed]])
-setBtn:SetDisabledTexture([[Interface\AddOns\GuildRaidAttendance\Media\RefreshArrowDisabled]])
-setBtn:SetScript("OnClick", function()
-	local temp = {}
-	for i = 1, 7 do
-		if days[i]:GetChecked() then -- checked
-			table.insert(temp, i)
-		end
-	end
-	if #temp == 0 then -- select none
-		temp = {gra.RAID_LOCKOUTS_RESET}
-		days[gra.RAID_LOCKOUTS_RESET]:SetChecked(true) -- force
-	end 
-	_G[GRA_R_Config]["raidInfo"]["days"] = temp
-	GRA:Debug("raidInfo: " .. GRA:TableToString(temp))
-
-	GRA:ShowAttendanceSheet()
-end)
 
 -- columns ------------------------------
 local columnText = configFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
@@ -194,11 +196,63 @@ local sitOutCB = GRA:CreateCheckButton(daysFrame, L["Sit Out"], nil, function(ch
 	GRA:SetColumns()
 end, "GRA_FONT_SMALL")
 
+local seasonCB = GRA:CreateCheckButton(daysFrame, L["Season"], nil, function(checked)
+	GRA_Variables["columns"]["AR_Season"] = checked
+	GRA:SetColumns()
+end, "GRA_FONT_SMALL")
+
 ar30CB:SetPoint("TOPLEFT", columnText, "BOTTOMLEFT", 0, -4)
 ar60CB:SetPoint("LEFT", ar30CB, "RIGHT", 67, 0)
 ar90CB:SetPoint("TOPLEFT", columnText, "BOTTOMLEFT", 0, -24)
 arCB:SetPoint("LEFT", ar90CB, "RIGHT", 67, 0)
 sitOutCB:SetPoint("TOPLEFT", columnText, "BOTTOMLEFT", 0, -44)
+seasonCB:SetPoint("LEFT", sitOutCB, "RIGHT", 67, 0)
+
+-- area tooltips (private fix-up): one tooltip for a whole group of options
+local function AreaTooltip(widgets, area, title, ...)
+	local lines = {...}
+	local function Show(owner)
+		GRA_Tooltip:SetOwner(area, "ANCHOR_NONE")
+		GRA_Tooltip:SetPoint("TOPRIGHT", area, "TOPLEFT", -8, 0)
+		GRA_Tooltip:AddLine(title)
+		for _, line in ipairs(lines) do
+			GRA_Tooltip:AddLine(line, 1, 1, 1, true)
+		end
+		GRA_Tooltip:SetWidth(260)
+		GRA_Tooltip:Show()
+	end
+	local function Hide() GRA_Tooltip:Hide() end
+	-- hover frame behind the widgets for the empty space and the title
+	local hover = CreateFrame("Frame", nil, configFrame)
+	hover:SetFrameLevel(math.max(0, daysFrame:GetFrameLevel() - 1))
+	hover:SetAllPoints(area)
+	hover:EnableMouse(true)
+	hover:SetScript("OnEnter", Show)
+	hover:SetScript("OnLeave", Hide)
+	for _, w in pairs(widgets) do
+		w:SetScript("OnEnter", Show)
+		w:SetScript("OnLeave", Hide)
+	end
+	return hover
+end
+
+local dateArea = CreateFrame("Frame", nil, configFrame)
+dateArea:SetPoint("TOPLEFT", sheetText, -2, 2)
+dateArea:SetPoint("BOTTOMRIGHT", daysFrame, "BOTTOMRIGHT", 0, 0)
+AreaTooltip(days, dateArea, L["Date Columns"],
+	L["Pick the weekdays your guild raids. Only these days get a column on the attendance sheet. Attendance rates still use every raid log."],
+	L["Changes are saved right away."],
+	gra.colors.firebrick.s .. L["The red day is the weekly raid reset."])
+
+local rateArea = CreateFrame("Frame", nil, configFrame)
+rateArea:SetPoint("TOPLEFT", columnText, -2, 2)
+rateArea:SetPoint("BOTTOMRIGHT", daysFrame, "BOTTOMRIGHT", 0, -79)
+AreaTooltip({ar30CB, ar60CB, ar90CB, arCB, sitOutCB, seasonCB}, rateArea, L["Attendance Rate Columns"],
+	L["Which attendance rate columns the sheet shows."],
+	"|cffFFD100" .. L["30 / 60 / 90 days"] .. ":|r " .. L["Rate over raid logs from the last 30, 60 or 90 days."],
+	"|cffFFD100" .. L["Lifetime"] .. ":|r " .. L["Rate over all raid logs."],
+	"|cffFFD100" .. L["Season"] .. ":|r " .. L["Rate since the current season started. Start dates: Misc > Seasons."],
+	"|cffFFD100" .. L["Sit Out"] .. ":|r " .. L["How often a member was benched (marked \"sit out\" in a raid log while present). Sit outs count as present; this column shows sit outs / days present."])
 
 -- AR calculation -----------------------
 local arCalculationText = configFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
@@ -316,6 +370,14 @@ appearanceBtn:SetScript("OnClick", function()
 	gra.appearanceFrame:Show()
 end)
 
+local seasonsBtn = GRA:CreateButton(configFrame, L["Seasons"], "red", {91, 20}, "GRA_FONT_SMALL", false,
+	L["Seasons"], L["Start date of each season, used by the \"Season\" attendance rate column."])
+seasonsBtn:SetPoint("LEFT", appearanceBtn, "RIGHT", -1, 0)
+seasonsBtn:SetScript("OnClick", function()
+	configFrame:Hide()
+	gra.seasonsFrame:Show()
+end)
+
 -- String: version
 local version = configFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
 version:SetPoint("TOPLEFT", miscSection, 0, -45)
@@ -414,7 +476,6 @@ local function EnableMiniMode(f)
 	for i = 1, 7 do
 		days[i]:SetEnabled(not f)
 	end
-	setBtn:SetEnabled(not f)
 
 	do
 		ar30CB:SetEnabled(not f)
@@ -422,6 +483,7 @@ local function EnableMiniMode(f)
 		ar90CB:SetEnabled(not f)
 		arCB:SetEnabled(not f)
 		sitOutCB:SetEnabled(not f)
+		seasonCB:SetEnabled(not f)
 
 		if f then
 			ar30CB:SetChecked(true)
@@ -429,11 +491,13 @@ local function EnableMiniMode(f)
 			ar90CB:SetChecked(true)
 			arCB:SetChecked(true)
 			sitOutCB:SetChecked(true)
+			seasonCB:SetChecked(true)
 			GRA_Variables["columns"]["AR_30"] = true
 			GRA_Variables["columns"]["AR_60"] = true
 			GRA_Variables["columns"]["AR_90"] = true
 			GRA_Variables["columns"]["AR_Lifetime"] = true
 			GRA_Variables["columns"]["Sit_Out"] = true
+			GRA_Variables["columns"]["AR_Season"] = true
 			GRA:SetColumns()
 		end
 	end
@@ -459,6 +523,7 @@ configFrame:SetScript("OnShow", function(self)
 	ar90CB:SetChecked(GRA_Variables["columns"]["AR_90"])
 	arCB:SetChecked(GRA_Variables["columns"]["AR_Lifetime"])
 	sitOutCB:SetChecked(GRA_Variables["columns"]["Sit_Out"])
+	seasonCB:SetChecked(GRA_Variables["columns"]["AR_Season"])
 
 	-- misc
 	version:SetText(L["Version"] .. ": |cff0080FF" .. gra.version)

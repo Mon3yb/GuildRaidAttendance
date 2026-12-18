@@ -110,6 +110,14 @@ select(2, ...).L = setmetatable({
 		<p>Actually, anyone can access this frame through this command: |cFF00CCFF/gra loot|r.</p>
 		<img src="Interface\AddOns\GuildRaidAttendance\Media\Help\loot_distr_3.tga" height="256" align="center"/>
 	]],
+	["ARSeason"] = "AR Season",
+	["r97-retail.2"] = [[
+		<h1>Private retail fix-up, update 2</h1>
+		<p>|cFF00CCFF/gra testadmin|r turns admin rights on for this character, for testing without a #GRA: line in the guild info.</p>
+		<p>Date columns in Config are saved as soon as you tick a day.</p>
+		<p>New |cFF00CCFFSeason|r attendance rate column (sheet and CSV export). Start dates: Config > Seasons.</p>
+		<p>Tooltips for Minimal Mode, Date Columns and Attendance Rate Columns. Help > Credits says plainly that GRA is no longer maintained.</p>
+	]],
 	["r97-retail.1"] = [[
 		<h1>Private retail fix-up</h1>
 		<p>This is GuildRaidAttendance r97 by enderneko (KevinSK), patched to run on retail (Midnight 12.1.7) for private use.</p>
@@ -125,6 +133,7 @@ select(2, ...).L = setmetatable({
 		<p>|cFF00CCFF/gra minimap|r: show/hide GRA minimap icon.</p>
 		<p>|cFF00CCFF/gra resetposition|r: reset the position of GRA main frame to center.</p>
 		<p>|cFF00CCFF/gra resetscale|r: reset the scale of GRA frames to their defaults.</p>
+		<p>|cFF00CCFF/gra testadmin|r: turn test admin mode on/off for this character (admin rights without a #GRA: line in the guild info).</p>
 	]],
 	["r82-release"] = [[
 		<h1>Finally, GRA comes out just before Uldir!</h1>

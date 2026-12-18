@@ -161,7 +161,7 @@ end
 ---------------------------------------------------
 -- check permission and ask whether to track
 function eventFrame:PLAYER_ENTERING_WORLD()
-	if IsInGuild() and gra.isAdmin == nil then -- check permission
+	if (IsInGuild() or GRA_Variables["testAdmin"]) and gra.isAdmin == nil then -- check permission
 		GRA:CheckPermissions()
 		GRA:RegisterEvent("GRA_PERMISSION", "Events_CheckPermissions", function(isAdmin)
 			-- GRA:UnregisterEvent("GRA_PERMISSION", "Events_CheckPermissions")

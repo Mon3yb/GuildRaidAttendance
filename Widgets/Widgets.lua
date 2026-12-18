@@ -1061,6 +1061,11 @@ function GRA:CreateRow(frame, width, mainName, onDoubleClick)
 	row.ar90Grid:SetBackdropBorderColor(0, 0, 0, 1)
 	row.ar90Grid:SetNormalFontObject("GRA_FONT_GRID")
 
+	-- ar season (private fix-up)
+	row.seasonGrid = GRA:CreateGrid(row, gra.size.grid_others, " ", {.7,.7,.7,.1}, true)
+	row.seasonGrid:SetBackdropBorderColor(0, 0, 0, 1)
+	row.seasonGrid:SetNormalFontObject("GRA_FONT_GRID")
+
 	-- ar lifetime
 	row.arLifetimeGrid = GRA:CreateGrid(row, gra.size.grid_others, " ", {.7,.7,.7,.1}, true)
 	row.arLifetimeGrid:SetBackdropBorderColor(0, 0, 0, 1)
@@ -1097,6 +1102,14 @@ function GRA:CreateRow(frame, width, mainName, onDoubleClick)
 			lastColumn = row.ar90Grid
 		else
 			row.ar90Grid:Hide()
+		end
+
+		if GRA_Variables["columns"]["AR_Season"] then
+			row.seasonGrid:SetPoint("TOPLEFT", lastColumn, "TOPRIGHT", -1, 0)
+			row.seasonGrid:Show()
+			lastColumn = row.seasonGrid
+		else
+			row.seasonGrid:Hide()
 		end
 
 		if GRA_Variables["columns"]["AR_Lifetime"] then
@@ -1151,6 +1164,7 @@ function GRA:CreateRow(frame, width, mainName, onDoubleClick)
 		row.ar60Grid:SetHeight(height)
 		row.ar90Grid:SetHeight(height)
 		row.arLifetimeGrid:SetHeight(height)
+		row.seasonGrid:SetHeight(height)
 		row.sitOutGrid:SetHeight(height)
 		
 		-- nameGrid
