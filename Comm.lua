@@ -80,8 +80,18 @@ function GRA:SendRosterToRaid()
 end
 
 -- whether to revieve
+-- private fix-up: data is only accepted from the admins named in the guild info "#GRA:" line
+local function Untrusted(sender, what)
+    if GRA:IsTrustedSender(sender) then return false end
+    if what then
+        GRA:Print(gra.colors.firebrick.s .. L["Ignored %s from %s: not listed in the #GRA: line of the guild info."]:format(what, sender))
+    end
+    return true
+end
+
 Comm:RegisterComm("GRA_R_ASK", function(prefix, message, channel, sender)
     if sender == UnitName("player") then return end
+    if Untrusted(sender, L["roster data"]) then return end
 
     rosterAccepted = false
     rosterReceived = false
@@ -103,6 +113,7 @@ end)
 -- recieve roster finished
 Comm:RegisterComm("GRA_R_SEND", function(prefix, message, channel, sender)
     if sender == UnitName("player") then return end
+    if Untrusted(sender) then return end
     
     receivedRoster = StringToTable(message)
     rosterReceived = true
@@ -112,6 +123,7 @@ end)
 -- recieve roster progress
 Comm:RegisterComm("GRA_R_PROG", function(prefix, message, channel, sender)
     if sender == UnitName("player") then return end
+    if Untrusted(sender) then return end
     
     if not rosterAccepted then return end
 
@@ -174,6 +186,7 @@ end
 -- whether to revieve
 Comm:RegisterComm("GRA_LOGS_ASK", function(prefix, message, channel, sender)
     if sender == UnitName("player") or GRA_Variables["minimalMode"] then return end
+    if Untrusted(sender, L["raid logs"]) then return end
 
     logsAccepted = false
     logsReceived = false
@@ -197,6 +210,7 @@ end)
 -- "recieve logs data" finished
 Comm:RegisterComm("GRA_LOGS_SEND", function(prefix, message, channel, sender)
     if sender == UnitName("player") then return end
+    if Untrusted(sender) then return end
 
     receivedLogs = StringToTable(message)
     logsReceived = true
@@ -206,6 +220,7 @@ end)
 -- "recieve logs data" progress
 Comm:RegisterComm("GRA_LOGS_PROG", function(prefix, message, channel, sender)
     if sender == UnitName("player") then return end
+    if Untrusted(sender) then return end
 
     if not logsAccepted then return end
 

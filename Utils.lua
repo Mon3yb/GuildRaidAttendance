@@ -69,6 +69,25 @@ function GRA:IsAdmin()
 	return false
 end
 
+-- private fix-up: only accept roster/log data from members named in the guild info "#GRA:" line
+-- (the real admins; test admin mode does not count)
+function GRA:IsTrustedSender(sender)
+	if not sender or GRA:IsSecret(sender) then return false end
+	local info = C_GuildInfo.GetInfoText and C_GuildInfo.GetInfoText()
+	if not info or info == "" then return false end
+	local who = (strsplit("-", sender)):lower()
+	for _, line in pairs({strsplit("\n", info)}) do
+		local list = line:match("#GRA:(.*)")
+		if list then
+			for _, n in pairs({strsplit(",", list)}) do
+				n = strtrim(n)
+				if n ~= "" and (strsplit("-", n)):lower() == who then return true end
+			end
+		end
+	end
+	return false
+end
+
 local trial, count = nil, 0
 -- TODO: update with GUILD_ROSTER_UPDATE
 function GRA:CheckPermissions()
