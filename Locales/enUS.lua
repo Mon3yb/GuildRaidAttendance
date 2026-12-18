@@ -111,8 +111,9 @@ select(2, ...).L = setmetatable({
 		<img src="Interface\AddOns\GuildRaidAttendance\Media\Help\loot_distr_3.tga" height="256" align="center"/>
 	]],
 	["ARSeason"] = "AR Season",
-	["r97-retail.8"] = [[
-		<h1>Private retail fix-up, updates 3 to 8</h1>
+	["r97-retail.9"] = [[
+		<h1>Private retail fix-up, updates 3 to 9</h1>
+		<p>Config > Roster > |cFF00CCFFImport CSV|r: paste attendance rows from a spreadsheet (date, name, status, note, join, leave, docked minutes, bench) to create or update raid logs.</p>
 		<p>|cFF00CCFF/gra testlogs|r creates fake raid logs for the current roster (admin only); |cFF00CCFF/gra testlogs clear|r removes them.</p>
 		<p>The accept button of edit boxes (rename etc.) shows a real checkmark instead of an empty square.</p>
 		<p>Role icons now use the game's own role icons.</p>

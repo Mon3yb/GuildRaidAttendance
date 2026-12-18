@@ -48,6 +48,13 @@ Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later
 - r97-retail.6: role icons (sheet, roster editor, member counts) use Blizzard atlases `roleicon-tiny-*` instead of the 16px BLPs, which looked broken in the roster editor. Alt rows on the sheet are indented with a grey marker line and a dimmer role icon.
 - r97-retail.7: popup edit box accept button used a "√" glyph the font lacks (showed as a green box); now the `common-icon-checkmark` atlas.
 - r97-retail.8: `/gra testlogs` (admin) fills the configured raid days of the weeks the sheet shows with fake logs (`testData = true`; mixed present/late/early/bench/on leave/absent with notes, alts sometimes attend instead of mains) and moves the sheet start date back; `/gra testlogs clear` removes only those logs.
+- r97-retail.9: **CSV attendance import** (Config > Roster > Import CSV, admin). Paste rows
+  `Date, Name, Status, Note, Join, Leave, Docked, Bench` (header optional, any order, English/German header names;
+  comma, semicolon or tab). Status: present/late/absent/leave/bench (+ German words). Dates `18.12.2026`,
+  `2026-12-04`, `12/18/26` (slash = month/day like GRA's export). Names match roster full or short names.
+  "Check" previews (rows, new/existing days, unknown names, errors); "Import" writes. New days get every roster
+  member as absent first; existing days only change the listed members. Docked minutes without a join time
+  become a later join, so the minute-based rate drops.
 
 ## Testing
 Mock-client load test (`harness/` in the project files folder): loads every file in TOC order
