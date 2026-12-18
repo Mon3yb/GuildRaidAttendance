@@ -14,11 +14,11 @@ local function RaidRosterUpdate()
 
 	local updateNeeded = false
 	-- joinTime
-	local n = GetNumGroupMembers("LE_PARTY_CATEGORY_HOME")
+	local n = GetNumGroupMembers(LE_PARTY_CATEGORY_HOME)
 	for i = 1, n do
 		-- name, rank, subgroup, level, class, fileName, zone, online, isDead, role, isML = GetRaidRosterInfo(index)
 		local playerName, _, _, _, _, classFileName = GetRaidRosterInfo(i)
-		if playerName then
+		if playerName and not GRA:IsSecret(playerName) then
 			if not string.find(playerName, "-") then playerName = playerName .. "-" .. GRA:GetRealmName() end
 			
 			if _G[GRA_R_Roster][playerName] and _G[GRA_R_RaidLogs][raidDate]["attendances"][playerName] then
@@ -178,7 +178,7 @@ function eventFrame:PLAYER_ENTERING_WORLD()
 end
 
 function eventFrame:GROUP_ROSTER_UPDATE()
-	if IsInRaid() or IsInGroup("LE_PARTY_CATEGORY_HOME") then
+	if IsInRaid() or IsInGroup(LE_PARTY_CATEGORY_HOME) then
 		RaidRosterUpdate() -- keep track of join_time
 	else -- left group
 		eventFrame:UnregisterEvent("GROUP_ROSTER_UPDATE")

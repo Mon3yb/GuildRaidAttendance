@@ -248,7 +248,7 @@ function GRA:CreateScrollEditBox(parent, top, bottom)
 	parent.editBox = editBox
 	editBox:SetFontObject("GRA_FONT_TEXT")
 	editBox:SetJustifyH("LEFT")
-	editBox:SetJustifyV("CENTER")
+	editBox:SetJustifyV("MIDDLE")
 	editBox:SetMultiLine(true)
 	editBox:SetMaxLetters(0)
 	editBox:SetTextInsets(5, 5, 5, 5)

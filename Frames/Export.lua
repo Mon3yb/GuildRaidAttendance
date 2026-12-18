@@ -46,7 +46,7 @@ columnsText:SetPoint("TOPLEFT", 5, -50)
 
 -- create cbs
 local function CreateCheckButtons()
-    columns = {"AR", "AR30", "AR60", "AR90", "SR", "Present", "Late/LeaveEarly", "Absent", "OnLeave", "SitOut", "Loots", "DailyAttendance"}
+    columns = {"AR", "AR30", "AR60", "AR90", "SR", "Present", "Late/LeaveEarly", "Absent", "OnLeave", "SitOut", "Notes", "DailyAttendance"}
     for _, c in ipairs(columns) do
         cbs[c] = GRA:CreateCheckButton(exportFrame, L[c], nil, function(checked)
             if checked then
@@ -118,7 +118,7 @@ local function ShowOverallLayout()
     Shrink()
     Reset()
 
-    columns = {"AR", "SR", "Present", "Late/LeaveEarly", "Absent", "OnLeave", "SitOut"}
+    columns = {"AR", "SR", "Present", "Late/LeaveEarly", "Absent", "OnLeave", "SitOut", "Notes"}
     for _, c in ipairs(columns) do
         cbs[c]:SetChecked(true)
     end
@@ -134,8 +134,8 @@ local function ShowOverallLayout()
     cbs["OnLeave"]:Show()   cbs["OnLeave"]:SetPoint("LEFT", cbs["Absent"], 65, 0)
     cbs["SitOut"]:Show()    cbs["SitOut"]:SetPoint("LEFT", cbs["OnLeave"], 65, 0)
     
-    cbs["Loots"]:Show()             cbs["Loots"]:SetPoint("TOP", cbs["Present"], 0, -20)
-    cbs["Late/LeaveEarly"]:Show()   cbs["Late/LeaveEarly"]:SetPoint("LEFT", cbs["Loots"], 65, 0)
+    cbs["Late/LeaveEarly"]:Show()   cbs["Late/LeaveEarly"]:SetPoint("TOP", cbs["Present"], 0, -20)
+    cbs["Notes"]:Show()             cbs["Notes"]:SetPoint("LEFT", cbs["Late/LeaveEarly"], 130, 0)
 end
 
 local function ShowSingleDayLayout()
@@ -149,15 +149,15 @@ local function ShowSingleDayLayout()
     fromDropDown:Close()
     toDropDown:Close()
 
-    columns = {"AR", "SR", "DailyAttendance"}
+    columns = {"AR", "SR", "Notes", "DailyAttendance"}
     for _, c in ipairs(columns) do
         cbs[c]:SetChecked(true)
     end
     
     cbs["AR"]:Show()                cbs["AR"]:SetPoint("LEFT", columnsText, 65, 0)
     cbs["SR"]:Show()                cbs["SR"]:SetPoint("LEFT", cbs["AR"], 65, 0)
-    cbs["Loots"]:Show()             cbs["Loots"]:SetPoint("LEFT", cbs["SR"], 65, 0)
-    cbs["DailyAttendance"]:Show()   cbs["DailyAttendance"]:SetPoint("LEFT", cbs["Loots"], 65, 0)
+    cbs["Notes"]:Show()             cbs["Notes"]:SetPoint("LEFT", cbs["SR"], 65, 0)
+    cbs["DailyAttendance"]:Show()   cbs["DailyAttendance"]:SetPoint("LEFT", cbs["Notes"], 65, 0)
 end
 
 local function ShowMultiDaysLayout()
@@ -211,11 +211,55 @@ local function LoadDropDown()
     -- wipe(toItems)
 end
 
-local COLUMN_ORDER = {"AR", "AR30", "AR60", "AR90", "SR", "Present", "Late/LeaveEarly", "Absent", "OnLeave", "SitOut", "Loots", "DailyAttendance"}
+local COLUMN_ORDER = {"AR", "AR30", "AR60", "AR90", "SR", "Present", "Late/LeaveEarly", "Absent", "OnLeave", "SitOut", "Notes", "DailyAttendance"}
 local function SortColumn()
     table.sort(columns, function(a, b)
 		return GRA:GetIndex(COLUMN_ORDER, a) < GRA:GetIndex(COLUMN_ORDER, b)
 	end)
+end
+
+-- notes (reasons, docked time) a member and their alts have in the raid logs of the given dates
+local function GetNotes(name, dates, withDate)
+    local names = {name}
+    if gra.mainAlt and gra.mainAlt[name] then
+        for _, altName in pairs(gra.mainAlt[name]) do
+            table.insert(names, altName)
+        end
+    end
+    local notes = {}
+    for _, d in ipairs(dates) do
+        local log = _G[GRA_R_RaidLogs][d]
+        if log then
+            for _, n in ipairs(names) do
+                local att = log["attendances"][n]
+                if att and att[2] and att[2] ~= "" then
+                    local note = att[2]
+                    if n ~= name then note = note .. " (" .. GRA:GetShortName(n) .. ")" end
+                    if withDate then note = date("%x", GRA:DateToSeconds(d)) .. ": " .. note end
+                    table.insert(notes, note)
+                end
+            end
+        end
+    end
+    return table.concat(notes, "; ")
+end
+
+local function AllDates()
+    local dates = {}
+    for d in pairs(_G[GRA_R_RaidLogs]) do
+        table.insert(dates, d)
+    end
+    table.sort(dates)
+    return dates
+end
+
+-- quote a CSV field when it holds a comma, quote or line break
+local function CSV(v)
+    v = tostring(v == nil and "" or v)
+    if v:find('[,"\r\n]') then
+        v = '"' .. v:gsub('"', '""') .. '"'
+    end
+    return v
 end
 
 local result = {}
@@ -241,7 +285,7 @@ local function PrepareResult()
                 result[name] = {
                     ["AR"] = tonumber(format("%.1f", t["attLifetime"][5])) .. "%",
                     ["SR"] = t["attLifetime"][6] == 0 and "0%" or (tonumber(format("%.1f", t["attLifetime"][6] / t["attLifetime"][1] * 100)) .. "%"),
-                    ["Loots"] = t["loots"],
+                    ["Notes"] = GetNotes(name, {date1}),
                     ["DailyAttendance"] = playerAtts[name]["dailyAttendance"],
                 }
             end
@@ -250,6 +294,7 @@ local function PrepareResult()
     else -- overall
         GRA:Debug("|cff00FF7FShowExportFrame_PrepareResult:|r Overall")
         GRA:CalcAtendanceRateAndLoots(nil, nil, exportFrame.progressBar, true)
+        local allDates = AllDates()
         for name, t in pairs(_G[GRA_R_Roster]) do
             if not t["altOf"] then
                 result[name] = {
@@ -263,7 +308,7 @@ local function PrepareResult()
                     ["Late/LeaveEarly"] = t["attLifetime"][3],
                     ["OnLeave"] = t["attLifetime"][4],
                     ["SitOut"] = t["attLifetime"][6],
-                    ["Loots"] = t["loots"],
+                    ["Notes"] = GetNotes(name, allDates, true),
                 }
             end
         end
@@ -291,7 +336,7 @@ local function ShowResult()
 
     for name, t in pairs(_G[GRA_R_Roster]) do
         if not t["altOf"] then
-            resultFrame.editBox:Insert("\n" .. GRA:GetShortName(name))
+            resultFrame.editBox:Insert("\n" .. CSV(GRA:GetShortName(name)))
             for _, c in ipairs(columns) do
                 -- concat selected columns
                 if cbs[c]:GetChecked() then
@@ -304,7 +349,7 @@ local function ShowResult()
                             end
                         end
                     else
-                        resultFrame.editBox:Insert("," .. (result[name][c] or ""))
+                        resultFrame.editBox:Insert("," .. CSV(result[name][c]))
                     end
                 end
             end

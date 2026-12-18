@@ -45,7 +45,7 @@ function GRA:ShowMemberAttendance(name)
     GRA:Debug("|cffE066FFShowMemberAttendance:|r " .. name)
     memberAttendanceFrame.scrollFrame:Reset()
     -- set to main
-    if GRA:IsAlt(name) then name = GRA:IsAlt(n) end
+    if GRA:IsAlt(name) then name = GRA:IsAlt(name) end
     LoadMemberAttendance(name)
     memberAttendanceFrame:Show()
 end

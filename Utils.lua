@@ -1,11 +1,21 @@
 local GRA, gra = unpack(select(2, ...))
 local L = select(2, ...).L
 
+-- Midnight (12.x) "secret values": some unit data can be hidden from addons in combat.
+-- Comparing or concatenating a secret value errors, so skip such values.
+function GRA:IsSecret(v)
+	if issecretvalue then
+		local ok, secret = pcall(issecretvalue, v)
+		return ok and secret
+	end
+	return false
+end
+
 -- #GRA:admin1,admin2
 -- permission control
 function GRA:IsAdmin()
-	local info = GetGuildInfoText()
-	if info == "" then
+	local info = C_GuildInfo.GetInfoText()
+	if not info or info == "" then
 		-- GRA:Debug("|cff87CEEBGRA:IsAdmin: |rfailed")
 		return -- nil
 	end
@@ -227,7 +237,7 @@ function GRA:TableToString(tbl, sep, noEndDot)
 	
 	if not sep then sep = ", " end
 
-	s = tbl[1]
+	local s = tbl[1]
 	for i = 2, #tbl do
 		s = s .. sep .. tbl[i]
 	end
@@ -251,26 +261,18 @@ function GRA:GetGuildRoster(rank)
 	SetGuildRosterShowOffline(true)
 	-- two-key sort CANNOT revers sort!!!
 	--SortGuildRoster("name")
-	SortGuildRoster("rank")
-
-	-- check sort
-	local fullName, _, rankIndex, _, _, _, _, _, _, _, class = GetGuildRosterInfo(1)
-	if rankIndex ~= 0 then
-		SortGuildRoster("rank")
-	end
-
+	-- retail: don't rely on the roster sort order, filter every member by rank
 	local n = GetNumGuildMembers()
 	for i = 1, n do
 		local fullName, _, rankIndex, _, _, _, _, _, _, _, class = GetGuildRosterInfo(i)
-		if rankIndex <= rank - 1 then
+		if fullName and rankIndex and rankIndex <= rank - 1 then
 			table.insert(roster, {["name"] = fullName, ["class"] = class, ["rankIndex"] = rankIndex})
-		else
-			break
-			-- sort and return
-			-- GRA:Sort(roster, "rankIndex", "ascending", "name", "ascending")
-			-- return roster
 		end
 	end
+	table.sort(roster, function(a, b)
+		if a.rankIndex ~= b.rankIndex then return a.rankIndex < b.rankIndex end
+		return a.name < b.name
+	end)
 	return roster
 end
 
@@ -317,7 +319,7 @@ function GRA:GetPlayersInRaid()
 		local raidInfo = {}
 		for i = 1, 40 do
 			local name, rank, subgroup, level, class, fileName, zone, online, isDead, role, isML, combatRole = GetRaidRosterInfo(i)
-			if name then
+			if name and not GRA:IsSecret(name) and not GRA:IsSecret(subgroup) then
 				if not raidInfo[subgroup] then raidInfo[subgroup] = {} end
 				if not string.find(name, "-") then name = name .. "-" .. GRA:GetRealmName() end
 				table.insert(raidInfo[subgroup], name)
@@ -341,8 +343,7 @@ function GRA:GetDifficultyInfo(difficultyID)
 	end
 end
 
-local classTable = {}
-FillLocalizedClassList(classTable)
+local classTable = LocalizedClassList(false)
 function GRA:GetLocalizedClassName(class)
 	return classTable[class]
 end

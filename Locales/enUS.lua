@@ -13,8 +13,6 @@ select(2, ...).L = setmetatable({
 		<p></p>
 		<p>|cFFFF3030Import members:|r |cFF00CCFFConfig > Import|r to select your raid members.</p>
 		<p></p>
-		<p>|cFFFF3030Init/Set EPGP (if your guild use EPGP):|r |cFF00CCFFConfig > EPGP Options > Enable EPGP|r. Auto decay is CURRENTLY not available, you have to do it manually.</p>
-		<p></p>
 		<p>|cFFFF3030Set raid days:|r |cFF00CCFFConfig > Attendance Sheet|r, select raid days to show in the attendance sheet.</p>
 		<p></p>
 		<p>|cFFFF3030Set raid start time:|r |cFF00CCFFConfig > Attendance Sheet|r, set |cFF00CCFFRaid Start Time|r for your raid. This time is used to check whether members are late or not. You can also set different times for each day.</p>
@@ -61,7 +59,6 @@ select(2, ...).L = setmetatable({
 		<br/>
 		<h1>Delete</h1>
 		<p>Select multiple logs with the Ctrl and Shift keys, then |cFF00CCFFDelete Raid Log|r.</p>
-		<p>Deleting raid logs will |cFFFF3030NOT|r undo changes to EPGP. You have to delete each entry first if you want to undo these changes.</p>
 		<img src="Interface\AddOns\GuildRaidAttendance\Media\Help\raid_log_2.tga" height="128" align="center"/>
 		<br/>
 		<h1>Send</h1>
@@ -113,13 +110,19 @@ select(2, ...).L = setmetatable({
 		<p>Actually, anyone can access this frame through this command: |cFF00CCFF/gra loot|r.</p>
 		<img src="Interface\AddOns\GuildRaidAttendance\Media\Help\loot_distr_3.tga" height="256" align="center"/>
 	]],
+	["r97-retail.1"] = [[
+		<h1>Private retail fix-up</h1>
+		<p>This is GuildRaidAttendance r97 by enderneko (KevinSK), patched to run on retail (Midnight 12.1.7) for private use.</p>
+		<p>Removed: EPGP, DKP, loot recording and the loot distribution tool. Kept: raid tracking, attendance sheet, raid logs, attendance editor (notes per member), archive, roster import/edit and CSV export.</p>
+		<p>CSV export has a new |cFF00CCFFNotes|r column with each member's attendance notes (reasons, late or early leave).</p>
+		<p>Not for redistribution: the original addon is all rights reserved.</p>
+	]],
 	["SLASH_COMMANDS"] = [[
 		<h1>Slash Commands</h1>
 		<p>|cFF00CCFF/gra|r: show GRA main frame.</p>
 		<p>|cFF00CCFF/gra anchor|r: show/hide GRA popups anchor.</p>
 		<p>|cFF00CCFF/gra exportlocale|r: view localized strings.</p>
 		<p>|cFF00CCFF/gra minimap|r: show/hide GRA minimap icon.</p>
-		<p>|cFF00CCFF/gra loot|r: show GRA distribution frame.</p>
 		<p>|cFF00CCFF/gra resetposition|r: reset the position of GRA main frame to center.</p>
 		<p>|cFF00CCFF/gra resetscale|r: reset the scale of GRA frames to their defaults.</p>
 	]],

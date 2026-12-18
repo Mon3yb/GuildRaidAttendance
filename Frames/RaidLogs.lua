@@ -85,19 +85,14 @@ local function ShowTab(tabToShow, d)
 	currentTab = tabToShow
 end
 
-tabButtons["details"] = GRA:CreateButton(titleFrame, L["Details"], "blue-hover", {70, 17})
-tabButtons["details"]:SetPoint("BOTTOMRIGHT", 0, -1)
-tabButtons["details"]:SetScript("OnClick", function(self)
-	ShowTab("details", sortedDates[selected])
-end)
-
 tabButtons["attendances"] = GRA:CreateButton(titleFrame, L["Attendances"], "green-hover", {70, 17})
+tabButtons["attendances"]:Hide() -- admins only
 tabButtons["attendances"]:SetScript("OnClick", function(self)
 	ShowTab("attendances", sortedDates[selected])
 end)
 
 tabButtons["summary"] = GRA:CreateButton(titleFrame, L["Summary"], "red-hover", {70, 17})
-tabButtons["summary"]:SetPoint("RIGHT", tabButtons["details"], "LEFT", 1, 0)
+tabButtons["summary"]:SetPoint("BOTTOMRIGHT", 0, -1)
 tabButtons["summary"]:SetScript("OnClick", function(self)
 	ShowTab("summary", sortedDates[selected])
 end)
@@ -232,72 +227,6 @@ attendanceEditor.discardBtn:SetPoint("BOTTOMRIGHT", buttonFrame)
 attendanceEditor.saveBtn:SetPoint("RIGHT", attendanceEditor.discardBtn, "LEFT", -5, 0)
 
 -----------------------------------------
--- details/loots
------------------------------------------
-local detailsTab = CreateFrame("Frame", "GRA_RaidLogsFrame_Details", raidLogsFrame, "BackdropTemplate")
-tabs["details"] = detailsTab
-GRA:StylizeFrame(detailsTab, {.5, .5, .5, .1})
-detailsTab:SetPoint("TOPLEFT", listFrame, "TOPRIGHT", 5, 0)
-detailsTab:SetPoint("BOTTOMRIGHT", 0, 24)
-detailsTab:Hide()
-GRA:CreateScrollFrame(detailsTab, -13, 13)
-detailsTab.scrollFrame:SetScrollStep(25)
-
--- non EPGP/DKP
-local recordLootBtn = GRA:CreateButton(detailsTab, L["Record Loot"], "blue", {70, 20})
-recordLootBtn:SetPoint("BOTTOMRIGHT", buttonFrame)
-recordLootBtn:Hide()
-recordLootBtn:SetScript("OnClick", function()
-	if gra.recordLootFrame:IsShown() then
-		gra.recordLootFrame:Hide()
-	else
-		local d = sortedDates[selected]
-		if not d then return end
-		GRA:ShowRecordLootFrame(d, nil, nil, nil)
-	end
-end)
-
--- EPGP/DKP penalize
-local penalizeBtn = GRA:CreateButton(detailsTab, L["Penalize"], "Penalize", {70, 20})
-penalizeBtn:SetPoint("BOTTOMRIGHT", buttonFrame)
-penalizeBtn:SetScript("OnClick", function()
-	if gra.penalizeFrame:IsShown() then
-		gra.penalizeFrame:Hide()
-	else
-		local d = sortedDates[selected]
-		if not d then return end
-		GRA:ShowPenalizeFrame(d, nil, nil, nil, nil)
-	end
-end)
-penalizeBtn:Hide()
-
-local creditBtn = GRA:CreateButton(detailsTab, "XX Credit", "Credit", {70, 20})
-creditBtn:SetPoint("RIGHT", penalizeBtn, "LEFT", 1, 0)
-creditBtn:SetScript("OnClick", function()
-	if gra.creditFrame:IsShown() then
-		gra.creditFrame:Hide()
-	else
-		local d = sortedDates[selected]
-		if not d then return end
-		GRA:ShowCreditFrame(d, nil, nil, nil, nil)
-	end
-end)
-creditBtn:Hide()
-
-local awardBtn = GRA:CreateButton(detailsTab, "XX Award", "Award", {70, 20})
-awardBtn:SetPoint("RIGHT", creditBtn, "LEFT", 1, 0)
-awardBtn:SetScript("OnClick", function()
-	if gra.awardFrame:IsShown() then
-		gra.awardFrame:Hide()
-	else
-		local d = sortedDates[selected]
-		if not d then return end
-		GRA:ShowAwardFrame(d, nil, nil, nil)
-	end
-end)
-awardBtn:Hide()
-
------------------------------------------
 -- buttonFrame buttons
 -----------------------------------------
 local sendToRaidBtn = GRA:CreateButton(buttonFrame, L["Send"], "blue", {70, 20}, nil, false,
@@ -316,7 +245,7 @@ sendToRaidBtn:SetScript("OnClick", function()
 end)
 -- disabled while sending
 sendToRaidBtn:SetScript("OnUpdate", function()
-	sendToRaidBtn:SetEnabled(IsInGroup("LE_PARTY_CATEGORY_HOME") and not gra.sending)
+	sendToRaidBtn:SetEnabled(IsInGroup(LE_PARTY_CATEGORY_HOME) and not gra.sending)
 end)
 
 local newRaidLogBtn = GRA:CreateButton(buttonFrame, L["New"], "blue", {70, 20}, nil, false,
@@ -445,179 +374,6 @@ attendancesTab.func = function(d)
 	GRA:ShowAttendanceEditor(attendancesTab, d)
 end
 
--- Show Details/Loots
-detailsTab.func = function(d)
-	detailsTab.scrollFrame:Reset()
-	
-	details = {}
-	local t = _G[GRA_R_RaidLogs][d]
-
-	local last
-	for k, detail in pairs(t["details"]) do
-		local b
-		
-		if _G[GRA_R_Config]["raidInfo"]["system"] == "EPGP" then
-			b = GRA:CreateDetailButton_EPGP(detailsTab.scrollFrame.content, detail)
-		elseif _G[GRA_R_Config]["raidInfo"]["system"] == "DKP" then
-			b = GRA:CreateDetailButton_DKP(detailsTab.scrollFrame.content, detail)
-		else -- loot council
-			b = GRA:CreateLootButton(detailsTab.scrollFrame.content, detail)
-		end
-		
-		if b then
-			b:SetPoint("LEFT", 5, 0)
-			b:SetPoint("RIGHT", -5, 0)
-			if last then
-				b:SetPoint("TOP", last, "BOTTOM", 0, -5)
-			else
-				b:SetPoint("TOP")
-			end
-			last = b
-			table.insert(details, b)
-
-			-- GRA_Tooltip
-			b:HookScript("OnEnter", function()
-				if detail[1] == "LOOT" then
-					if string.find(detail[2], "|Hitem") then
-						GRA_Tooltip:SetOwner(b, "ANCHOR_NONE")
-						GRA_Tooltip:SetPoint("RIGHT", b, "LEFT", -2, 0)
-						GRA_Tooltip:SetHyperlink(detail[2])
-					else
-						GRA_Tooltip:Hide()
-					end
-				elseif detail[1] == "GP" or detail[1] == "DKP_C" then
-					if string.find(detail[3], "|Hitem") then
-						GRA_Tooltip:SetOwner(b, "ANCHOR_NONE")
-						GRA_Tooltip:SetPoint("RIGHT", b, "LEFT", -2, 0)
-						GRA_Tooltip:SetHyperlink(detail[3])
-					else
-						GRA_Tooltip:Hide()
-					end
-				else -- EP or DKP_A or Penalize
-					if b.playerText:IsTruncated() then
-						GRA_Tooltip:SetOwner(b, "ANCHOR_NONE")
-						GRA_Tooltip:SetPoint("RIGHT", b, "LEFT", -2, 0)
-						if detail[1] == "EP" then
-							GRA_Tooltip:AddLine(L["EP Award"] .. " (" .. #detail[4] .. ")")
-						elseif detail[1] == "DKP_A" then
-							GRA_Tooltip:AddLine(L["DKP Award"] .. " (" .. #detail[4] .. ")")
-						else
-							GRA_Tooltip:AddLine(L["Penalize"] .. " (" .. #detail[4] .. ")")
-						end
-						for i = 1, #detail[4], 2 do
-							GRA_Tooltip:AddDoubleLine(GRA:GetClassColoredName(detail[4][i]), GRA:GetClassColoredName(detail[4][i+1]))
-						end
-						GRA_Tooltip:Show()
-					end
-				end
-			end)
-
-			b:HookScript("OnLeave", function()
-				GRA_Tooltip:Hide()
-			end)
-
-			if gra.isAdmin then
-				b.deleteBtn:Show()
-				if _G[GRA_R_Config]["raidInfo"]["system"] == "EPGP" then
-					if detail[1] == "GP" then
-						b.noteText:SetPoint("RIGHT", -25, 0)
-					else
-						b.playerText:SetPoint("RIGHT", -25, 0)
-					end
-
-					-- delete detail entry
-					b.deleteBtn:SetScript("OnClick", function()
-						local confirm = GRA:CreateConfirmPopup(detailsTab, 200, gra.colors.firebrick.s .. L["Delete this entry and undo changes to %s?"]:format("EP/GP") .. "|r\n" 
-						.. detail[3] .. ": " .. detail[2] .. " " .. (string.find(detail[1], "EP") and "EP" or "GP")
-						, function()
-							if string.find(detail[1], "P") == 1 then
-								GRA:UndoPenalizeEPGP(d, k)
-							else
-								GRA:UndoEPGP(d, k)
-							end
-							ShowTab("details", d)
-							detailsTab.scrollFrame:ResetScroll()
-						end, true)
-						confirm:SetPoint("CENTER")
-					end)
-
-					-- modify detail entry
-					b:SetScript("OnClick", function()
-						if detail[1] == "EP" then
-							GRA:ShowAwardFrame(d, detail[3], detail[2], detail[4], k)
-						elseif detail[1] == "GP" then
-							GRA:ShowCreditFrame(d, detail[3], detail[2], detail[4], detail[5], k)
-						else -- PGP/PEP
-							GRA:ShowPenalizeFrame(d, detail[1], detail[3], detail[2], detail[4], k)
-						end
-					end)
-
-				elseif _G[GRA_R_Config]["raidInfo"]["system"] == "DKP" then
-					if detail[1] == "DKP_C" then
-						b.noteText:SetPoint("RIGHT", -25, 0)
-					else
-						b.playerText:SetPoint("RIGHT", -25, 0)
-					end
-
-					-- delete detail entry
-					b.deleteBtn:SetScript("OnClick", function()
-						local confirm = GRA:CreateConfirmPopup(detailsTab, 200, gra.colors.firebrick.s .. L["Delete this entry and undo changes to %s?"]:format("DKP") .. "|r\n" 
-						.. detail[3] .. ": " .. detail[2] .. " DKP"
-						, function()
-							if detail[1] == "DKP_P" then
-								GRA:UndoPenalizeDKP(d, k)
-							else
-								GRA:UndoDKP(d, k)
-							end
-							ShowTab("details", d)
-							detailsTab.scrollFrame:ResetScroll()
-						end, true)
-						confirm:SetPoint("CENTER")
-					end)
-
-					-- modify detail entry
-					b:SetScript("OnClick", function()
-						if detail[1] == "DKP_A" then
-							GRA:ShowAwardFrame(d, detail[3], detail[2], detail[4], k)
-						elseif detail[1] == "DKP_C" then
-							GRA:ShowCreditFrame(d, detail[3], -detail[2], detail[4], detail[5], k)
-						else -- DKP_P
-							GRA:ShowPenalizeFrame(d, detail[1], detail[3], detail[2], detail[4], k)
-						end
-					end)
-
-				else -- loot council
-					b.noteText:SetPoint("RIGHT", -25, 0)
-					-- delete detail entry
-					b.deleteBtn:SetScript("OnClick", function()
-						local confirm = GRA:CreateConfirmPopup(detailsTab, 200, gra.colors.firebrick.s .. L["Delete this entry?"] .. "|r\n" 
-						.. detail[2] .. " " .. GRA:GetClassColoredName(detail[3])
-						, function()
-							-- delete from logs
-							table.remove(_G[GRA_R_RaidLogs][d]["details"], k)
-							-- fake GRA_ENTRY_UNDO event, refresh sheet by date
-							GRA:FireEvent("GRA_ENTRY_UNDO", d)
-							ShowTab("details", d)
-							detailsTab.scrollFrame:ResetScroll()
-						end, true)
-						confirm:SetPoint("CENTER")
-					end)
-
-					-- modify detail entry
-					b:SetScript("OnClick", function()
-						GRA:ShowRecordLootFrame(d, detail[2], detail[4], detail[3], k)
-					end)
-				end
-			end
-		end
-	end
-
-	if detailsTab.scrollRequired then
-		detailsTab.scrollFrame:SetVerticalScroll(detailsTab.scrollFrame:GetVerticalScrollRange())
-		detailsTab.scrollRequired = false
-	end
-end
-
 -----------------------------------------
 -- load date list
 -----------------------------------------
@@ -709,7 +465,6 @@ local function PrepareRaidLogs()
 
 		bossesFrame.scrollFrame:Reset()
 		attendanceEditor.scrollFrame:Reset()
-		detailsTab.scrollFrame:Reset()
 
 		newRaidLogBtn:SetFrameLevel(127)
 	else
@@ -718,9 +473,6 @@ local function PrepareRaidLogs()
 		LoadDateList()
 		-- if not sortedDates[selected] then selected = #sortedDates end
 	end
-
-	-- update detailsTab title
-	tabButtons["details"]:SetText(_G[GRA_R_Config]["raidInfo"]["system"] == "EPGP" and L["Details"] or L["Loots"])
 end
 
 -- update list and scroll
@@ -843,26 +595,6 @@ GRA:RegisterEvent("GRA_RN_UPDATE", "RaidLogsFrame_RaidNoteUpdate", function(d)
 	end
 end)
 
--- details
-local function Details_Refresh(d)
-	if sortedDates[selected] == d and currentTab == "details" then
-		if raidLogsFrame:IsVisible() then
-			ShowTab("details", d)
-		else
-			updateRequired = d
-		end
-	end
-end
-
-local function Details_RefreshAndScroll(d)
-	detailsTab.scrollRequired = true
-	Details_Refresh(tonumber(d) and d or sortedDates[selected]) -- d==EPGP/DKP/"" when GRA_SYSTEM fires
-end
-
-GRA:RegisterEvent("GRA_ENTRY", "RaidLogsFrame_DetailsRefresh", Details_RefreshAndScroll)
-GRA:RegisterEvent("GRA_ENTRY_MODIFY", "RaidLogsFrame_DetailsRefresh", Details_Refresh)
-GRA:RegisterEvent("GRA_SYSTEM", "RaidLogsFrame_DetailsRefresh", Details_RefreshAndScroll)
-
 -- bosses
 local function Bosses_Refresh(d)
 	if sortedDates[selected] == d and currentTab == "summary" then
@@ -895,59 +627,13 @@ GRA:RegisterEvent("GRA_PERMISSION", "RaidLogsFrame_CheckPermissions", function(i
 
 		exportBtn:Show()
 		addBossBtn:Show()
-		tabButtons["attendances"]:SetPoint("RIGHT", tabButtons["details"], "LEFT", 1, 0)
+		tabButtons["attendances"]:ClearAllPoints()
+		tabButtons["attendances"]:SetPoint("BOTTOMRIGHT", 0, -1)
+		tabButtons["attendances"]:Show()
+		tabButtons["summary"]:ClearAllPoints()
 		tabButtons["summary"]:SetPoint("RIGHT", tabButtons["attendances"], "LEFT", 1, 0)
-
-		if _G[GRA_R_Config]["raidInfo"]["system"] == "EPGP" then
-			creditBtn:SetText(L["GP Credit"])
-			creditBtn:Show()
-			awardBtn:SetText(L["EP Award"])
-			awardBtn:Show()
-			penalizeBtn:Show()
-		elseif _G[GRA_R_Config]["raidInfo"]["system"] == "DKP" then
-			creditBtn:SetText(L["DKP Credit"])
-			creditBtn:Show()
-			awardBtn:SetText(L["DKP Award"])
-			awardBtn:Show()
-			penalizeBtn:Show()
-		else
-			recordLootBtn:Show()
-		end
-
-		-- current tab = details -- FIXME: bug???
-		if GRA:Getn(dates) ~= 0 and currentTab == "details" then
-			ShowTab("details", sortedDates[selected])
-		end
 	else
 		deleteRaidLogBtn:SetPoint("BOTTOMLEFT")
-	end
-end)
-
-GRA:RegisterEvent("GRA_SYSTEM", "RaidLogsFrame_SystemChanged", function(system)
-	-- admin only
-	if not gra.isAdmin then return end
-	if system == "EPGP" then
-		creditBtn:SetText(L["GP Credit"])
-		creditBtn:Show()
-		awardBtn:SetText(L["EP Award"])
-		awardBtn:Show()
-		penalizeBtn:Show()
-		recordLootBtn:Hide()
-		tabButtons["details"]:SetText(L["Details"])
-	elseif system == "DKP" then
-		creditBtn:SetText(L["DKP Credit"])
-		creditBtn:Show()
-		awardBtn:SetText(L["DKP Award"])
-		awardBtn:Show()
-		penalizeBtn:Show()
-		recordLootBtn:Hide()
-		tabButtons["details"]:SetText(L["Details"])
-	else
-		recordLootBtn:Show()
-		creditBtn:Hide()
-		awardBtn:Hide()
-		penalizeBtn:Hide()
-		tabButtons["details"]:SetText(L["Loots"])
 	end
 end)
 
@@ -970,10 +656,6 @@ function raidLogsFrame:Resize()
 	sendToRaidBtn:SetSize(unpack(gra.size.button_main))
 	newRaidLogBtn:SetSize(unpack(gra.size.button_main))
 	deleteRaidLogBtn:SetSize(unpack(gra.size.button_main))
-	awardBtn:SetSize(unpack(gra.size.button_raidLogs))
-	creditBtn:SetSize(unpack(gra.size.button_raidLogs))
-	penalizeBtn:SetSize(unpack(gra.size.button_raidLogs))
-	recordLootBtn:SetSize(unpack(gra.size.button_raidLogs))
 	-- list
 	listFrame:SetPoint("TOPLEFT", 0, gra.size.raidLogsFrame_list[1])
 	listFrame:SetPoint("BOTTOMRIGHT", raidLogsFrame, "BOTTOMLEFT", gra.size.raidLogsFrame_list[3], gra.size.raidLogsFrame_list[2])

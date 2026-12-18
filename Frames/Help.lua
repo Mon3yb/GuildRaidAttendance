@@ -35,13 +35,10 @@ list:SetText([[
     <html><body>
     <p></p>
     <p><a href="GET_STARTED:480">]]..L["Get Started"]..[[</a></p>
-    <p><a href="EPGP_OPTIONS">]]..L["EPGP Options"]..[[</a></p>
     <p><a href="START_TRACKING">]]..L["Start Tracking"]..[[</a></p>
     <p><a href="ROSTER:420">]]..L["Roster"]..[[</a></p>
     <p><a href="RAID_LOGS:450">]]..L["Raid Logs"]..[[</a></p>
-    <p><a href="RAID_LOG_ENTRIES:520">]]..L["Raid Log Entries"]..[[</a></p>
     <p><a href="EDIT_ATTENDANCE">]]..L["Edit Attendance"]..[[</a></p>
-    <p><a href="LOOT_DISTRIBUTION_TOOL:970">]]..L["Loot Distribution Tool"]..[[</a></p>
     <p><a href="SLASH_COMMANDS">]]..L["Slash Commands"]..[[</a></p>
     <p><a href="ABOUT">]]..L["About"]..[[</a></p>
     </body></html>
@@ -88,17 +85,17 @@ local about = [[
     <img src="Interface\AddOns\GuildRaidAttendance\Media\author" height="16" align="left"/>
     <p></p>
     <p></p>
-    <p><a href="link">]]..GetAddOnMetadata(addonName, "X-Email")..[[</a></p>
+    <p><a href="link">]]..C_AddOns.GetAddOnMetadata(addonName, "X-Email")..[[</a></p>
     <br/>
     <h1>]]..L["Websites"]..[[</h1>
     <img src="Interface\AddOns\GuildRaidAttendance\Media\curseforge-logo" height="16" align="left"/>
     <p></p>
     <p></p>
-    <p><a href="link">]]..GetAddOnMetadata(addonName, "X-Website")..[[</a></p>
+    <p><a href="link">]]..C_AddOns.GetAddOnMetadata(addonName, "X-Website")..[[</a></p>
     <p></p>
     <p>]]..L["Please leave me a pm on curseforge if you want to help with the localization."]..[[</p>
     <p></p>
-    <p>]]..L["Submit a ticket here %s, let me know what you need or what bugs you've found."]:format([[<a href="link">]]..GetAddOnMetadata(addonName, "X-Issues")..[[</a>]])..[[</p>
+    <p>]]..L["Submit a ticket here %s, let me know what you need or what bugs you've found."]:format([[<a href="link">]]..C_AddOns.GetAddOnMetadata(addonName, "X-Issues")..[[</a>]])..[[</p>
     <br/>
     <h1>]]..L["Translators"]..[[</h1>
     </body></html>

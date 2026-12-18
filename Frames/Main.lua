@@ -85,8 +85,6 @@ local configBtn = GRA:CreateButton(gra.mainFrame, L["Config"], "red", {55, 20}, 
 configBtn:SetPoint("BOTTOMRIGHT", -8, 5)
 configBtn:SetScript("OnClick", function()
 	gra.importFrame:Hide()
-	gra.epgpOptionsFrame:Hide()
-	-- gra.dkpOptionsFrame:Hide()
 	gra.rosterEditorFrame:Hide()
 	gra.appearanceFrame:Hide()
 	if gra.configFrame:IsShown() then
@@ -267,7 +265,7 @@ guildMOTDScroll:SetScript("OnEvent", function(self, event, arg)
 			guildMOTDScroll:RegisterEvent("GUILD_MOTD")
 		end
 	elseif event == "GUILD_ROSTER_UPDATE" then
-		local motd = GetGuildRosterMOTD()
+		local motd = C_GuildInfo.GetMOTD() or ""
 		GRA:Debug("|cff66CD00GUILD_ROSTER_UPDATE:|r " .. (motd=="" and "MOTD empty" or "MOTD non-empty"))
 		if motd ~= "" then	-- ALWAYS can get MOTD (RIGHT AFTER LOGIN), but NOT sure after RELOAD
 			MOTD = motd

@@ -77,8 +77,7 @@ local sendRosterBtn = GRA:CreateButton(rosterAdminFrame, L["Send"], nil, {61, 18
 	L["Send roster data to raid members"],
 	L["GRA must be installed to receive data."],
 	L["Raid members data (including attendance rate)."],
-	gra.colors.firebrick.s .. L["Raid schedule settings."],
-	gra.colors.firebrick.s .. L["Loot system settings (important)."])
+	gra.colors.firebrick.s .. L["Raid schedule settings."])
 sendRosterBtn:SetPoint("LEFT", importBtn, "RIGHT", -1, 0)
 sendRosterBtn:SetScript("OnClick", function()
 	local confirm = GRA:CreateConfirmPopup(configFrame, configFrame:GetWidth()-10, L["Send raid roster data to raid/party members?"], function()
@@ -87,27 +86,11 @@ sendRosterBtn:SetScript("OnClick", function()
 	confirm:SetPoint("TOPRIGHT", sendRosterBtn)
 end)
 
--- local exportBtn = GRA:CreateButton(rosterAdminFrame, L["Export CSV"], "red", {91, 20}, "GRA_FONT_SMALL")
--- exportBtn:SetPoint("TOPLEFT", editBtn, "BOTTOMLEFT", 0, -5)
--- exportBtn:SetScript("OnClick", function()
--- 	GRA:ShowExportFrame()
--- end)
-
-local epgpOptionsBtn = GRA:CreateButton(rosterAdminFrame, L["EPGP Options"], "red", {91, 20}, "GRA_FONT_SMALL")
-epgpOptionsBtn:SetPoint("TOPLEFT", editBtn, "BOTTOMLEFT", 0, -5)
-epgpOptionsBtn:SetScript("OnClick", function()
-	configFrame:Hide()
-	gra.epgpOptionsFrame:Show()
+local exportBtn = GRA:CreateButton(rosterAdminFrame, L["Export CSV"], "red", {181, 20}, "GRA_FONT_SMALL")
+exportBtn:SetPoint("TOPLEFT", editBtn, "BOTTOMLEFT", 0, -5)
+exportBtn:SetScript("OnClick", function()
+	GRA:ShowExportFrame()
 end)
-epgpOptionsBtn:SetEnabled(true)
-
-local dkpOptionsBtn = GRA:CreateButton(rosterAdminFrame, L["DKP Options"], "red", {91, 20}, "GRA_FONT_SMALL")
-dkpOptionsBtn:SetPoint("LEFT", epgpOptionsBtn, "RIGHT", -1, 0)
-dkpOptionsBtn:SetScript("OnClick", function()
-	configFrame:Hide()
-	gra.dkpOptionsFrame:Show()
-end)
-dkpOptionsBtn:SetEnabled(true)
 
 -----------------------------------------
 -- attendance sheet settings
@@ -333,18 +316,6 @@ appearanceBtn:SetScript("OnClick", function()
 	gra.appearanceFrame:Show()
 end)
 
-local lootDistrBtn = GRA:CreateButton(configFrame, L["Loot Distr"], "red", {91, 20}, "GRA_FONT_SMALL")
-lootDistrBtn:SetPoint("LEFT", appearanceBtn, "RIGHT", -1, 0)
-lootDistrBtn:SetScript("OnClick", function()
-	gra.profilesFrame:Hide()
-	if gra.lootDistrConfigFrame:IsVisible() then
-		gra.lootDistrConfigFrame:Hide()
-	else
-		gra.lootDistrConfigFrame:Show()
-	end
-end)
-lootDistrBtn:SetEnabled(false)
-
 -- String: version
 local version = configFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
 version:SetPoint("TOPLEFT", miscSection, 0, -45)
@@ -360,7 +331,6 @@ local memUsageTimer
 local profilesBtn = GRA:CreateButton(configFrame, L["Profiles"], "red", {57, 20}, "GRA_FONT_SMALL")
 profilesBtn:SetPoint("BOTTOMRIGHT", -5, 5)
 profilesBtn:SetScript("OnClick", function()
-	-- gra.lootDistrConfigFrame:Hide()
 	if gra.profilesFrame:IsVisible() then
 		gra.profilesFrame:Hide()
 	else
@@ -380,7 +350,6 @@ helpBtn:SetPoint("RIGHT", anchorBtn, "LEFT", -5, 0)
 helpBtn:SetScript("OnClick", function()
 	-- configFrame:Hide()
 	gra.helpFrame:Show()
-	ActionButton_HideOverlayGlow(helpBtn)
 	-- GRA_A_Variables["helpViewed"] = true -- TODO: take it back when help is complete
 end)
 
@@ -424,7 +393,7 @@ configFrame:SetScript("OnUpdate", function(self, elapsed)
 	local f = GRA:Getn(_G[GRA_R_Roster]) ~= 0
 	editBtn:SetEnabled(f)
 	-- disabled while sending
-	sendRosterBtn:SetEnabled(f and IsInGroup("LE_PARTY_CATEGORY_HOME") and not gra.sending)
+	sendRosterBtn:SetEnabled(f and IsInGroup(LE_PARTY_CATEGORY_HOME) and not gra.sending)
 end)
 
 -----------------------------------------
@@ -434,14 +403,6 @@ GRA:RegisterEvent("GRA_R_DONE", "ConfigFrame_RosterReceived", function()
 	GRA:Print(L["Raid roster has been received."])
 	_G[GRA_R_Config]["lastUpdatedTime"] = date("%x")
 	rosterUserLastUpdatedText:SetText(L["Last updated time: "] .. "|cff0080FF" .. _G[GRA_R_Config]["lastUpdatedTime"])
-	-- set loot system
-	if _G[GRA_R_Config]["raidInfo"]["system"] == "" then
-		GRA:FireEvent("GRA_SYSTEM", "")
-	elseif _G[GRA_R_Config]["raidInfo"]["system"] == "EPGP" then
-		GRA:SetEPGPEnabled(true)
-	else -- dkp
-		GRA:SetDKPEnabled(true)
-	end
 	RefreshRaidSchedule()
 	GRA:ShowAttendanceSheet()
 end)
@@ -455,7 +416,7 @@ local function EnableMiniMode(f)
 	end
 	setBtn:SetEnabled(not f)
 
-	if _G[GRA_R_Config]["raidInfo"]["system"] == "" then
+	do
 		ar30CB:SetEnabled(not f)
 		ar60CB:SetEnabled(not f)
 		ar90CB:SetEnabled(not f)

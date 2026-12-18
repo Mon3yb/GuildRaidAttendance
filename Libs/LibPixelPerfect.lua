@@ -4,18 +4,14 @@
 -- http://wow.gamepedia.com/UI_Scale
 -- http://www.wowinterface.com/forums/showthread.php?t=31813
 --------------------------------------------
-local lib = LibStub:NewLibrary("LibPixelPerfect", "2")
+local lib = LibStub:NewLibrary("LibPixelPerfect", "3") -- 3: retail fix-up (GetPhysicalScreenSize)
 if not lib then return end
 
 function lib:GetResolution()
-	-- local res = select(GetCurrentResolution(), GetScreenResolutions())
-	-- local hRes, vRes = string.split("x", res)
-	if GetCurrentResolution() == 0 then
-		-- windowed mode before 8.0, or maybe something goes wrong?
-		return
-	else
-		return string.match(({GetScreenResolutions()})[GetCurrentResolution()], "(%d+)x(%d+)")
-	end
+	-- retail: GetCurrentResolution/GetScreenResolutions are gone, use the physical screen size
+	local w, h = GetPhysicalScreenSize()
+	if not h or h == 0 then return end
+	return w, h
 end
 
 -- The UI Scale goes from 1 to 0.64. 

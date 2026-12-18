@@ -3,13 +3,11 @@
 -- fyhcslb 2017-12-12 03:52:26
 -- simply guild note get/set
 --------------------------------------------
-local lib = LibStub:NewLibrary("LibGuildNotes", "1.0")
+local lib = LibStub:NewLibrary("LibGuildNotes", "2") -- 2: retail fix-up (C_GuildInfo.SetNote, no classic guild frame)
 if not lib then return end
 
 lib.callbacks = lib.callbacks or LibStub("CallbackHandler-1.0"):New(lib)
---@debug@
-local debug = true
---@end-debug@
+local debug = false
 local function Print(msg, f)
 	if debug then
 		if f then
@@ -51,11 +49,6 @@ local function SetNote(noteType, name, note, isRetry)
 	
 	local index = cache[name][3]
 
-	if GuildRosterFrame and GuildRosterFrame:IsVisible() then 
-		SetGuildRosterShowOffline(true)
-		GuildRosterShowOfflineButton:SetChecked(true)
-	end
-
 	-- check correctness, make sure it is THE ONE.
 	local nameCurrentIndex = GetGuildRosterInfo(index)
 	if nameCurrentIndex ~= name then
@@ -71,11 +64,10 @@ local function SetNote(noteType, name, note, isRetry)
 	end
 
 	
-	if noteType == "public" then
-		GuildRosterSetPublicNote(index, note)
-	elseif noteType == "officer" then
-		GuildRosterSetOfficerNote(index, note)
-	end
+	-- retail: notes are set by GUID
+	local guid = select(17, GetGuildRosterInfo(index))
+	if not guid then return end
+	C_GuildInfo.SetNote(guid, note, noteType == "public")
 
 	if isRetry then
 		Print("Set " .. name .. "'s note successful.")
@@ -83,7 +75,7 @@ local function SetNote(noteType, name, note, isRetry)
 end
 
 function lib:SetPublicNote(name, note)
-	if not C_GuildInfo.CanEditPublicNote() then return end
+	if CanEditPublicNote and not CanEditPublicNote() then return end
 	
 	if not updating then
 		SetNote("public", name, note)
@@ -142,13 +134,6 @@ end
 
 f:SetScript("OnEvent", function(self, event)
 	if event == "GUILD_ROSTER_UPDATE" then
-		-- make sure to get all guild members correctly
-		if not GuildRosterFrame then
-			SetGuildRosterShowOffline(true)
-		elseif not GuildRosterFrame:IsVisible() then
-			SetGuildRosterShowOffline(true)
-		end
-
 		local n = GetNumGuildMembers()
 		if n ~= 0 then -- get guild roster successful
 			if trial then
@@ -191,19 +176,4 @@ f:SetScript("OnEvent", function(self, event)
 			Print("Retry in 5 sec.")
 		end
 	end
-end)
-
-local showOffline = false
-hooksecurefunc("GuildFrame_LoadUI", function()
-	GuildRosterFrame:HookScript("OnShow", function()
-		SetGuildRosterShowOffline(showOffline)
-		GuildRosterShowOfflineButton:SetChecked(showOffline)
-		GuildRoster_Update()
-	end)
-	GuildRosterFrame:HookScript("OnHide", function()
-		SetGuildRosterShowOffline(true)
-	end)
-	GuildRosterShowOfflineButton:HookScript("OnClick", function()
-		showOffline = GuildRosterShowOfflineButton:GetChecked()
-	end)
 end)

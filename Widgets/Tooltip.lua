@@ -33,11 +33,6 @@ function GRA:CreateTooltip(name)
         tooltip:SetBackdropBorderColor(0, 0, 0, 1)
     end)
 
-    tooltip:SetScript("OnTooltipSetItem", function()
-        -- color border with item quality color
-        tooltip:SetBackdropBorderColor(_G[name .. "TextLeft1"]:GetTextColor())
-    end)
-
     tooltip:SetScript("OnHide", function()
         -- SetX with invalid data may or may not clear the tooltip's contents.
         tooltip:ClearLines()
@@ -63,11 +58,6 @@ local function CreateShoppingTooltip(name)
     tooltip:SetScript("OnTooltipCleared", function()
         -- reset border color
         tooltip:SetBackdropBorderColor(0, 0, 0, 1)
-    end)
-
-    tooltip:SetScript("OnTooltipSetItem", function()
-        -- color border with item quality color
-        tooltip:SetBackdropBorderColor(_G[name .. "TextLeft2"]:GetTextColor())
     end)
 
     tooltip:SetScript("OnHide", function()

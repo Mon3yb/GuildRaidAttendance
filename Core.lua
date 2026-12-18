@@ -4,9 +4,7 @@ local GRA, gra = {}, {}
 E[1] = GRA -- functions
 E[2] = gra -- global variables, frames...
 
---@debug@
-local debugMode = true
---@end-debug@
+local debugMode = false
 function GRA:Debug(arg, ...)
 	if debugMode then
 		if type(arg) == "string" or type(arg) == "number" then
@@ -106,7 +104,7 @@ end
 
 -- tooltip
 local font_tooltip_normal = CreateFont("GRA_FONT_TOOLTIP_NORMAL")
-font_tooltip_normal:SetFont(GameTooltipText:GetFont(), 13)
+font_tooltip_normal:SetFont(GameTooltipText:GetFont(), 13, "")
 font_tooltip_normal:SetTextColor(1, 1, 1, 1)
 font_tooltip_normal:SetShadowColor(0, 0, 0)
 font_tooltip_normal:SetShadowOffset(1, -1)
@@ -114,7 +112,7 @@ font_tooltip_normal:SetJustifyH("LEFT")
 font_tooltip_normal:SetJustifyV("MIDDLE")
 
 local font_tooltip_small = CreateFont("GRA_FONT_TOOLTIP_SMALL")
-font_tooltip_small:SetFont(GameTooltipText:GetFont(), 11)
+font_tooltip_small:SetFont(GameTooltipText:GetFont(), 11, "")
 font_tooltip_small:SetTextColor(1, 1, 1, 1)
 font_tooltip_small:SetShadowColor(0, 0, 0)
 font_tooltip_small:SetShadowOffset(1, -1)
@@ -123,21 +121,21 @@ font_tooltip_small:SetJustifyV("MIDDLE")
 
 -- text
 local font_text = CreateFont("GRA_FONT_TEXT")
-font_text:SetFont(useGameFont and GameFontNormal:GetFont() or font, 11)
+font_text:SetFont(useGameFont and GameFontNormal:GetFont() or font, 11, "")
 font_text:SetTextColor(1, 1, 1, 1)
 font_text:SetShadowColor(0, 0, 0)
 font_text:SetShadowOffset(1, -1)
 font_text:SetJustifyH("LEFT")
 
 local font_text2 = CreateFont("GRA_FONT_TEXT2")
-font_text2:SetFont(useGameFont and GameFontNormal:GetFont() or font, 12)
+font_text2:SetFont(useGameFont and GameFontNormal:GetFont() or font, 12, "")
 font_text2:SetTextColor(1, 1, 1, 1)
 font_text2:SetShadowColor(0, 0, 0)
 font_text2:SetShadowOffset(1, -1)
 font_text2:SetJustifyH("LEFT")
 
 local font_text3 = CreateFont("GRA_FONT_TEXT3")
-font_text3:SetFont(useGameFont and GameFontNormal:GetFont() or font, 13)
+font_text3:SetFont(useGameFont and GameFontNormal:GetFont() or font, 13, "")
 font_text3:SetTextColor(.5, .9, 0, 1)
 font_text3:SetShadowColor(0, 0, 0)
 font_text3:SetShadowOffset(1, -1)
@@ -145,14 +143,14 @@ font_text3:SetJustifyH("LEFT")
 
 -- small button
 local font_small = CreateFont("GRA_FONT_SMALL")
-font_small:SetFont((useGameFont and not GRA_FORCE_ENGLISH) and GameFontNormal:GetFont() or font, 11)
+font_small:SetFont((useGameFont and not GRA_FORCE_ENGLISH) and GameFontNormal:GetFont() or font, 11, "")
 font_small:SetTextColor(1, 1, 1, 1)
 font_small:SetShadowColor(0, 0, 0)
 font_small:SetShadowOffset(1, -1)
 font_small:SetJustifyH("CENTER")
 
 local font_small_disabled = CreateFont("GRA_FONT_SMALL_DISABLED")
-font_small_disabled:SetFont((useGameFont and not GRA_FORCE_ENGLISH) and GameFontNormal:GetFont() or font, 11)
+font_small_disabled:SetFont((useGameFont and not GRA_FORCE_ENGLISH) and GameFontNormal:GetFont() or font, 11, "")
 font_small_disabled:SetTextColor(.4, .4, .4, 1)
 font_small_disabled:SetShadowColor(0, 0, 0)
 font_small_disabled:SetShadowOffset(1, -1)
@@ -160,14 +158,14 @@ font_small_disabled:SetJustifyH("CENTER")
 
 -- header
 local font_normal = CreateFont("GRA_FONT_NORMAL")
-font_normal:SetFont((useGameFont and not GRA_FORCE_ENGLISH) and GameFontNormal:GetFont() or font, 13)
+font_normal:SetFont((useGameFont and not GRA_FORCE_ENGLISH) and GameFontNormal:GetFont() or font, 13, "")
 font_normal:SetTextColor(.5, 1, 0, 1)
 font_normal:SetShadowColor(0, 0, 0)
 font_normal:SetShadowOffset(1, -1)
 font_normal:SetJustifyH("CENTER")
 
 local font_title = CreateFont("GRA_FONT_TITLE")
-font_title:SetFont(font, 13)
+font_title:SetFont(font, 13, "")
 font_title:SetTextColor(.5, 1, 0, 1)
 font_title:SetShadowColor(0, 0, 0)
 font_title:SetShadowOffset(1, -1)
@@ -175,7 +173,7 @@ font_title:SetJustifyH("CENTER")
 
 -- large button
 local font_large_button = CreateFont("GRA_FONT_BUTTON")
-font_large_button:SetFont(font, 15)
+font_large_button:SetFont(font, 15, "")
 font_large_button:SetTextColor(1, 1, 1, 1)
 font_large_button:SetShadowColor(0, 0, 0)
 font_large_button:SetShadowOffset(1, -1)
@@ -183,7 +181,7 @@ font_large_button:SetJustifyH("CENTER")
 
 -- grid text
 local font_grid = CreateFont("GRA_FONT_GRID")
-font_grid:SetFont(font, 11)
+font_grid:SetFont(font, 11, "")
 font_grid:SetTextColor(1, 1, 1, 1)
 font_grid:SetShadowColor(0, 0, 0)
 font_grid:SetShadowOffset(1, -1)
@@ -205,26 +203,26 @@ font_pixel:SetJustifyH("CENTER")
 function GRA:UpdateFont()
 	-- update font & fontsize
 	if GRA_A_Variables["useGameFont"] then
-		GRA_FONT_SMALL:SetFont(GameFontNormal:GetFont(), gra.size.fontSize)
-		GRA_FONT_SMALL_DISABLED:SetFont(GameFontNormal:GetFont(), gra.size.fontSize)
-		GRA_FONT_NORMAL:SetFont(GameFontNormal:GetFont(), gra.size.fontSize+2)
-		GRA_FONT_TEXT:SetFont(GameFontNormal:GetFont(), gra.size.fontSize)
-		GRA_FONT_TEXT2:SetFont(GameFontNormal:GetFont(), gra.size.fontSize+1)
-		GRA_FONT_TEXT3:SetFont(GameFontNormal:GetFont(), gra.size.fontSize+2)
-		GRA_FONT_TITLE:SetFont(GameFontNormal:GetFont(), gra.size.fontSize+2)
-		GRA_FONT_GRID:SetFont(GameFontNormal:GetFont(), gra.size.fontSize)
+		GRA_FONT_SMALL:SetFont(GameFontNormal:GetFont(), gra.size.fontSize, "")
+		GRA_FONT_SMALL_DISABLED:SetFont(GameFontNormal:GetFont(), gra.size.fontSize, "")
+		GRA_FONT_NORMAL:SetFont(GameFontNormal:GetFont(), gra.size.fontSize+2, "")
+		GRA_FONT_TEXT:SetFont(GameFontNormal:GetFont(), gra.size.fontSize, "")
+		GRA_FONT_TEXT2:SetFont(GameFontNormal:GetFont(), gra.size.fontSize+1, "")
+		GRA_FONT_TEXT3:SetFont(GameFontNormal:GetFont(), gra.size.fontSize+2, "")
+		GRA_FONT_TITLE:SetFont(GameFontNormal:GetFont(), gra.size.fontSize+2, "")
+		GRA_FONT_GRID:SetFont(GameFontNormal:GetFont(), gra.size.fontSize, "")
 	else
-		GRA_FONT_TOOLTIP_NORMAL:SetFont(GRA_FONT_TOOLTIP_NORMAL:GetFont(), gra.size.fontSize+2)
-		GRA_FONT_TOOLTIP_SMALL:SetFont(GRA_FONT_TOOLTIP_SMALL:GetFont(), gra.size.fontSize)
-		GRA_FONT_SMALL:SetFont(GRA_FONT_SMALL:GetFont(), gra.size.fontSize)
-		GRA_FONT_SMALL_DISABLED:SetFont(GRA_FONT_SMALL_DISABLED:GetFont(), gra.size.fontSize)
-		GRA_FONT_NORMAL:SetFont(GRA_FONT_NORMAL:GetFont(), gra.size.fontSize+2)
-		GRA_FONT_TEXT:SetFont(GRA_FONT_TEXT:GetFont(), gra.size.fontSize)
-		GRA_FONT_TEXT2:SetFont(GRA_FONT_TEXT2:GetFont(), gra.size.fontSize+1)
-		GRA_FONT_TEXT3:SetFont(GRA_FONT_TEXT3:GetFont(), gra.size.fontSize+2)
-		GRA_FONT_TITLE:SetFont(GRA_FONT_TITLE:GetFont(), gra.size.fontSize+2)
-		GRA_FONT_BUTTON:SetFont(GRA_FONT_BUTTON:GetFont(), gra.size.fontSize+4)
-		GRA_FONT_GRID:SetFont(GRA_FONT_GRID:GetFont(), gra.size.fontSize)
+		GRA_FONT_TOOLTIP_NORMAL:SetFont(GRA_FONT_TOOLTIP_NORMAL:GetFont(), gra.size.fontSize+2, "")
+		GRA_FONT_TOOLTIP_SMALL:SetFont(GRA_FONT_TOOLTIP_SMALL:GetFont(), gra.size.fontSize, "")
+		GRA_FONT_SMALL:SetFont(GRA_FONT_SMALL:GetFont(), gra.size.fontSize, "")
+		GRA_FONT_SMALL_DISABLED:SetFont(GRA_FONT_SMALL_DISABLED:GetFont(), gra.size.fontSize, "")
+		GRA_FONT_NORMAL:SetFont(GRA_FONT_NORMAL:GetFont(), gra.size.fontSize+2, "")
+		GRA_FONT_TEXT:SetFont(GRA_FONT_TEXT:GetFont(), gra.size.fontSize, "")
+		GRA_FONT_TEXT2:SetFont(GRA_FONT_TEXT2:GetFont(), gra.size.fontSize+1, "")
+		GRA_FONT_TEXT3:SetFont(GRA_FONT_TEXT3:GetFont(), gra.size.fontSize+2, "")
+		GRA_FONT_TITLE:SetFont(GRA_FONT_TITLE:GetFont(), gra.size.fontSize+2, "")
+		GRA_FONT_BUTTON:SetFont(GRA_FONT_BUTTON:GetFont(), gra.size.fontSize+4, "")
+		GRA_FONT_GRID:SetFont(GRA_FONT_GRID:GetFont(), gra.size.fontSize, "")
 		GRA_FONT_PIXEL:SetFont(GRA_FONT_PIXEL:GetFont(), gra.size.fontSize-5, "MONOCHROME")
 	end
 end
@@ -312,14 +310,14 @@ function frame:ADDON_LOADED(arg1)
 
 		if type(_G[GRA_R_Config]["raidInfo"]) ~= "table" then
 			_G[GRA_R_Config]["raidInfo"] = {
-				["EPGP"] = {100, 0, 10},
-				["DKP"] = 0,
 				["days"] = {gra.RAID_LOCKOUTS_RESET},
 				["startTime"] = "19:30",
 				["endTime"] = "23:00",
 				["system"] = "",
 			}
 		end
+		-- this build has no EPGP/DKP: always loot-council mode (attendance only)
+		_G[GRA_R_Config]["raidInfo"]["system"] = ""
 
 		-- disable minimal mode by default
 		if type(GRA_Variables["minimalMode"]) ~= "boolean" then GRA_Variables["minimalMode"] = false end
@@ -341,22 +339,12 @@ function frame:ADDON_LOADED(arg1)
 		if type(_G[GRA_R_Config]["startDate"]) ~= "string" then _G[GRA_R_Config]["startDate"] = GRA:GetLockoutsResetDate() end -- this lockouts reset day
 		-- GRA:Debug("startDate: " .. _G[GRA_R_Config]["startDate"])
 
-		-- loot distr tool
-		if type(_G[GRA_R_Config]["enableLootDistr"]) ~= "boolean" then _G[GRA_R_Config]["enableLootDistr"] = false end
-		-- reply buttons
-		if type(_G[GRA_R_Config]["replies"]) ~= "table" then
-			_G[GRA_R_Config]["replies"] = {"configure", "your", "buttons"}
-		end
-		-- quick notes
-		if type(_G[GRA_R_Config]["notes"]) ~= "table" then
-			_G[GRA_R_Config]["notes"] = {"BiS", "4p", "2p"}
-		end
 		-- attendance rate calculation method
 		if type(_G[GRA_R_Config]["arCalculationMethod"]) ~= "string" then
 			_G[GRA_R_Config]["arCalculationMethod"] = "A"
 		end
 
-		gra.version = GetAddOnMetadata(addonName, "version")
+		gra.version = C_AddOns.GetAddOnMetadata(addonName, "Version")
 
 		GRA:UpdateFont()
 	end
@@ -369,8 +357,6 @@ end)
 -----------------------------------------
 -- slash command
 -----------------------------------------
-local num = 1
-
 SLASH_GUILDRAIDATTENDANCE1 = "/gra"
 function SlashCmdList.GUILDRAIDATTENDANCE(msg, editbox)
 	local command, rest = msg:match("^(%S*)%s*(.-)$")
@@ -425,34 +411,6 @@ function SlashCmdList.GUILDRAIDATTENDANCE(msg, editbox)
 		gra.mainFrame:Show()
 	elseif command == "resetsize" then
 		-- TODO: 
-	elseif command == "loot" then
-		gra.distributionFrame:Show()
-	--@debug@
-	elseif command == "testPopup" then
-		if rest == "receivePopup" then
-			local class = select(2, UnitClass("player"))
-			local name = GRA:GetClassColoredName(strjoin("-",UnitFullName("player")), class)
-			local p = GRA:CreateDataTransferPopup(format("Receiving roster data from %s", name), 300)
-			p:Test(true)
-		elseif rest == "sendPopup" then
-			local p = GRA:CreateDataTransferSendPopup2("player" .. num, 100)
-			p:Test(true)
-			num = num + 1
-		elseif rest == "popup" then
-			GRA:CreatePopup(time())
-		end
-	elseif command == "t" then
-		texplore(E)
-	elseif command == "testL" then
-		GRA_A_Variables["size"] = "large"
-	elseif command == "testN" then
-		GRA_A_Variables["size"] = "normal"
-	elseif command == "font" then
-		rest = tonumber(rest)
-		GRA_FONT_TEXT:SetFont(GRA_FONT_TEXT:GetFont(), rest or 11)
-	elseif command == "test" then
-		texplore(GRA:GetPlayersInRaid())
-	--@end-debug@
 	else
 		GRA:Print(gra.colors.firebrick.s .. "Unknown command.")
 	end

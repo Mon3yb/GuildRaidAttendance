@@ -50,6 +50,7 @@ local function OnRosterReceived()
     if rosterAccepted and rosterReceived and receivedRoster then
         _G[GRA_R_Roster] = receivedRoster[1]
         _G[GRA_R_Config]["raidInfo"] = receivedRoster[2]
+        _G[GRA_R_Config]["raidInfo"]["system"] = "" -- no EPGP/DKP in this build
 
         GRA:FireEvent("GRA_R_DONE")
         wipe(receivedRoster)
@@ -223,42 +224,8 @@ end)
 -----------------------------------------
 eventFrame:RegisterEvent("GROUP_ROSTER_UPDATE")
 function eventFrame:GROUP_ROSTER_UPDATE()
-    if not IsInGroup("LE_PARTY_CATEGORY_HOME") then
+    if not IsInGroup(LE_PARTY_CATEGORY_HOME) then
         if receiveRosterPopup then receiveRosterPopup.fadeOut:Play() end
         if receiveLogsPopup then receiveLogsPopup.fadeOut:Play() end
     end
 end
-
------------------------------------------
--- Check Version
------------------------------------------
-local versionChecked = false
-eventFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
-function eventFrame:PLAYER_ENTERING_WORLD()
-    eventFrame:UnregisterEvent("PLAYER_ENTERING_WORLD")
-    if IsInGuild() then
-        Comm:SendCommMessage("GRA_VERSION", gra.version, "GUILD", nil, "BULK")
-    end
-end
-
-Comm:RegisterComm("GRA_VERSION", function(prefix, message, channel, sender)
-    if sender == UnitName("player") then return end
-    if not versionChecked and gra.version < message then
-        versionChecked = true
-        GRA:Print(L["New version found (%s). Please visit %s to get the latest version."]:format(message, gra.colors.skyblue.s .. "https://www.curseforge.com/wow/addons/guild-raid-attendance|r"))
-    end
-end)
-
------------------------------------------
--- popup message
------------------------------------------
-function GRA:SendEntryMsg(msgType, name, value, reason)
-    if UnitIsConnected(GRA:GetShortName(name)) then
-        Comm:SendCommMessage("GRA_MSG", "|cff80FF00" .. msgType .. ":|r " .. value
-        .. "  |cff80FF00" .. L["Reason"] .. ":|r " .. reason, "WHISPER", name, "ALERT")
-    end
-end
-
-Comm:RegisterComm("GRA_MSG", function(prefix, message, channel, sender)
-    GRA:CreatePopup(message)
-end)

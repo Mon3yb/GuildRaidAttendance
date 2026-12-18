@@ -1,12 +1,15 @@
-## Interface: 90002
+## Interface: 120107
 ## Title: |cff80FF00Guild|r Raid Attendance
-## Notes: Keeps track of raid loot and attendance for guild.
-## Notes-zhCN: 记录公会活动出勤与拾取。
-## Version: r97-release
-## Author: KevinSK
+## Notes: Keeps track of raid attendance for guild. Private retail fix-up (attendance and export only, no EPGP/DKP/loot).
+## Notes-zhCN: 记录公会活动出勤。
+## Version: r97-retail.1
+## Author: KevinSK (enderneko)
+## X-Modified: private retail fix-up, not for redistribution
 ## SavedVariables: GRA_A_RaidLogs, GRA_A_Archived, GRA_A_Roster, GRA_A_Config, GRA_A_Variables
 ## SavedVariablesPerCharacter: GRA_RaidLogs, GRA_Archived, GRA_Roster, GRA_Config, GRA_Variables
 
+## IconTexture: Interface\AddOns\GuildRaidAttendance\Media\minimap
+## Category: Raid
 ## X-Email: kevin.liyang@live.com
 ## X-Website: https://www.curseforge.com/wow/addons/guild-raid-attendance
 ## X-Issues: https://github.com/enderneko/GuildRaidAttendance/issues
@@ -21,8 +24,6 @@ Locales\zhCN.lua
 
 Utils.lua
 CustomEvents.lua
-EPGP.lua
-DKP.lua
 Comm.lua
 Track.lua
 
@@ -45,13 +46,6 @@ Frames\RaidLogsArchiveFrame.lua
 Frames\RaidLogsEditFrame.lua
 Frames\RaidLogs.lua
 Frames\ArchivedLogs.lua
-Frames\LootSystem\Award.lua
-Frames\LootSystem\Credit.lua
-Frames\LootSystem\Penalize.lua
-Frames\LootSystem\RecordLoot.lua
-Frames\LootSystem\EPGPOptions.lua
-Frames\LootSystem\DKPOptions.lua
-# Frames\FloatButtons.lua
 Frames\Config.lua
 Frames\RosterEditor.lua
 Frames\MemberAttendance.lua
@@ -61,9 +55,3 @@ Frames\Profiles.lua
 Frames\Help.lua
 Frames\WhatsNew.lua
 
-# Frames\LootDistribution\Common.lua
-# Frames\LootDistribution\Token.lua
-# Frames\LootDistribution\Artifact.lua
-# Frames\LootDistribution\Distribution.lua
-# Frames\LootDistribution\Loot.lua
-# Frames\LootDistribution\Config.lua
