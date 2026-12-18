@@ -45,8 +45,12 @@ function GRA:IsAdmin()
 		if (string.find(line, "#GRA:")) then
 			GRA:Debug("|cff87CEEBGRA:IsAdmin: |r" .. line)
 			-- multi-admin
-			gra.admins = {strsplit(",", string.sub(line, 6))}
-			if GRA:TContains(gra.admins, UnitName("player")) then
+			gra.admins = GRA:GetAdminEntries() or {}
+			local isListed = false
+			for _, e in ipairs(gra.admins) do
+				if GRA:AdminEntryMatches(e, UnitName("player")) then isListed = true end
+			end
+			if isListed then
 			-- if string.sub(line, 6) == UnitName("player") then
 				gra.isAdmin = true
 				GRA:FireEvent("GRA_PERMISSION", true)
@@ -69,21 +73,51 @@ function GRA:IsAdmin()
 	return false
 end
 
+-- private fix-up: "#GRA:" entries may be "Name" (any realm) or "Name-Realm" (only that realm).
+-- Realm names are compared without spaces, dashes, apostrophes and case ("Twisting Nether" = "TwistingNether").
+local function NormRealm(r)
+	return (r or ""):gsub("[%s%-']", ""):lower()
+end
+
+-- does a #GRA: entry match the character "name" (with or without realm; no realm = own realm)?
+function GRA:AdminEntryMatches(entry, name)
+	entry = strtrim(entry or "")
+	if entry == "" or not name then return false end
+	local eName, eRealm = entry:match("^([^%-]+)%-(.+)$")
+	eName = (eName or entry):lower()
+	local nName, nRealm = name:match("^([^%-]+)%-(.+)$")
+	nName = (nName or name):lower()
+	if eName ~= nName then return false end
+	if not eRealm then return true end
+	return NormRealm(eRealm) == NormRealm(nRealm or GetNormalizedRealmName() or GetRealmName())
+end
+
+-- names listed in the guild info "#GRA:" line(s), or nil if the guild info isn't available
+function GRA:GetAdminEntries()
+	local info = C_GuildInfo.GetInfoText and C_GuildInfo.GetInfoText()
+	if not info or info == "" then return end
+	local entries, found = {}, false
+	for _, line in pairs({strsplit("\n", info)}) do
+		local list = line:match("#GRA:(.*)")
+		if list then
+			found = true
+			for _, n in pairs({strsplit(",", list)}) do
+				n = strtrim(n)
+				if n ~= "" then entries[#entries + 1] = n end
+			end
+		end
+	end
+	return entries, found
+end
+
 -- private fix-up: only accept roster/log data from members named in the guild info "#GRA:" line
 -- (the real admins; test admin mode does not count)
 function GRA:IsTrustedSender(sender)
 	if not sender or GRA:IsSecret(sender) then return false end
-	local info = C_GuildInfo.GetInfoText and C_GuildInfo.GetInfoText()
-	if not info or info == "" then return false end
-	local who = (strsplit("-", sender)):lower()
-	for _, line in pairs({strsplit("\n", info)}) do
-		local list = line:match("#GRA:(.*)")
-		if list then
-			for _, n in pairs({strsplit(",", list)}) do
-				n = strtrim(n)
-				if n ~= "" and (strsplit("-", n)):lower() == who then return true end
-			end
-		end
+	local entries = GRA:GetAdminEntries()
+	if not entries then return false end
+	for _, e in ipairs(entries) do
+		if GRA:AdminEntryMatches(e, sender) then return true end
 	end
 	return false
 end
