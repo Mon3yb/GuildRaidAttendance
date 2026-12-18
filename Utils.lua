@@ -936,3 +936,131 @@ function GRA:CalcAtendanceRateAndLoots(from, to, progressBar, saveToSV)
 	table.sort(dates)
 	return playerAtts, playerLoots, dates
 end
+
+-----------------------------------------
+-- Fake raid logs for UI tests (private fix-up)
+-- /gra testlogs        creates logs on the configured raid days of the last weeks for the current roster
+-- /gra testlogs clear  removes them again (only logs marked as test data)
+-----------------------------------------
+local NOTES_LATE = {"late, docked 30 min", "late (work)", "came 45 min late, docked", "late, no notice"}
+local NOTES_EARLY = {"left early, docked 60 min", "left early (family)", "disconnect, left early"}
+local NOTES_LEAVE = {"vacation", "sick", "work trip", "announced absence"}
+local NOTES_ABSENT = {"no show", "no notice"}
+
+-- small deterministic random per call (math.random is fine, but keep runs reproducible per name/date)
+local function Roll(seed)
+	local x = 0
+	for i = 1, #seed do x = (x * 31 + seed:byte(i)) % 2147483647 end
+	x = (x * 1103515245 + 12345) % 2147483648
+	return x / 2147483648
+end
+
+local function Pick(list, r)
+	return list[math.floor(r * #list) + 1] or list[1]
+end
+
+-- reliability per member: most are reliable, a few are not
+local function Reliability(name)
+	local r = Roll("rel" .. name)
+	if r < .15 then return .55 end
+	if r < .35 then return .75 end
+	return .92
+end
+
+local function MakeAttendance(name, d, startSec, endSec)
+	local r = Roll(name .. d)
+	local rel = Reliability(name)
+	local r2 = Roll(d .. name .. "x")
+	if r < rel then
+		-- attended
+		if r2 < .12 then -- late
+			local join = startSec + (20 + math.floor(Roll(name .. d .. "l") * 40)) * 60
+			return {"PARTIAL", Pick(NOTES_LATE, Roll(name .. d .. "n")), join}
+		elseif r2 < .2 then -- left early
+			local leave = endSec - (30 + math.floor(Roll(name .. d .. "e") * 60)) * 60
+			return {"PARTIAL", Pick(NOTES_EARLY, Roll(name .. d .. "n")), startSec - 300, leave}
+		elseif r2 < .27 then -- benched (sit out counts as present)
+			return {"PRESENT", "bench", startSec - 600, nil, true}
+		else
+			return {"PRESENT", nil, startSec - math.floor(Roll(name .. d .. "j") * 900)}
+		end
+	elseif r < rel + (1 - rel) * .5 then
+		return {"ONLEAVE", Pick(NOTES_LEAVE, r2)}
+	else
+		return {"ABSENT", r2 < .5 and Pick(NOTES_ABSENT, r2 * 2) or nil}
+	end
+end
+
+local function WeeksForDays(n)
+	if n <= 1 then return 16 elseif n == 2 then return 8 elseif n == 3 then return 5 elseif n == 4 then return 4 end
+	return 3
+end
+
+function GRA:GenerateTestLogs()
+	if not gra.isAdmin then
+		GRA:Print(gra.colors.firebrick.s .. L["Only admins can create raid logs. Type /gra testadmin first."])
+		return
+	end
+	if GRA:Getn(_G[GRA_R_Roster]) == 0 then
+		GRA:Print(gra.colors.firebrick.s .. L["The roster is empty. Import members first (Config > Roster > Import)."])
+		return
+	end
+	local days = _G[GRA_R_Config]["raidInfo"]["days"]
+	local weeks = WeeksForDays(#days)
+	local today = GRA:Date()
+	-- start at the lockout reset day "weeks" weeks back, so the sheet shows all of them
+	local first = GRA:NextDate(GRA:GetLockoutsResetDate(), -7 * (weeks - 1))
+	local created, d = 0, first
+	for _ = 1, weeks * 7 do
+		if d > today then break end
+		local wday = select(2, GRA:DateToWeekday(d))
+		if GRA:TContains(days, wday) and not _G[GRA_R_RaidLogs][d] then
+			local startSec = GRA:DateToSeconds(d .. _G[GRA_R_Config]["raidInfo"]["startTime"], true)
+			local endSec = GRA:DateToSeconds(d .. _G[GRA_R_Config]["raidInfo"]["endTime"], true)
+			if endSec <= startSec then endSec = endSec + 24 * 3600 end -- raid ends after midnight
+			local log = {["attendances"] = {}, ["details"] = {}, ["bosses"] = {}, ["testData"] = true,
+				["note"] = L["Test raid (fake data)"], ["startTime"] = startSec, ["endTime"] = endSec}
+			for name, t in pairs(_G[GRA_R_Roster]) do
+				if not t["altOf"] then
+					local att = MakeAttendance(name, d, startSec, endSec)
+					-- sometimes a main brings one of their alts instead
+					local alts = gra.mainAlt and gra.mainAlt[name]
+					if alts and #alts > 0 and att[3] and Roll(name .. d .. "alt") < .3 then
+						local alt = alts[1]
+						log["attendances"][alt] = att
+						log["attendances"][name] = {"ABSENT"}
+					else
+						log["attendances"][name] = att
+						if alts then
+							for _, alt in pairs(alts) do log["attendances"][alt] = {"ABSENT"} end
+						end
+					end
+				end
+			end
+			_G[GRA_R_RaidLogs][d] = log
+			created = created + 1
+		end
+		d = GRA:NextDate(d)
+	end
+	_G[GRA_R_Config]["startDate"] = first
+	GRA:Print(L["Created %d fake raid logs (marked as test data). Remove them with /gra testlogs clear."]:format(created))
+	GRA:RefreshAfterTestLogs()
+end
+
+function GRA:ClearTestLogs()
+	local removed = 0
+	for d, log in pairs(_G[GRA_R_RaidLogs]) do
+		if log["testData"] then
+			_G[GRA_R_RaidLogs][d] = nil
+			removed = removed + 1
+		end
+	end
+	_G[GRA_R_Config]["startDate"] = GRA:GetLockoutsResetDate()
+	GRA:Print(L["Removed %d fake raid logs."]:format(removed))
+	GRA:RefreshAfterTestLogs()
+end
+
+function GRA:RefreshAfterTestLogs()
+	if GRA.ReloadRaidLogsList then GRA:ReloadRaidLogsList() end
+	if GRA.RecalcAttendanceRates then GRA:RecalcAttendanceRates() end
+end

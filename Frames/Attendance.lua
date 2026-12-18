@@ -1128,6 +1128,11 @@ GRA:RegisterEvent("GRA_ROSTER", "AttendanceFrame_RosterUpdate", function()
 	GRA:ShowAttendanceSheet()
 end)
 
+function GRA:RecalcAttendanceRates()
+	GRA:ShowAttendanceSheet()
+	if gra.isAdmin then CalcAR() end
+end
+
 -- new season or edited start date: admins recalculate the rates
 GRA:RegisterEvent("GRA_SEASON", "AttendanceFrame_SeasonUpdate", function()
 	if gra.isAdmin then CalcAR() end

@@ -426,6 +426,8 @@ function SlashCmdList.GUILDRAIDATTENDANCE(msg, editbox)
 				GRA:FireEvent("GRA_PERMISSION", false)
 			end
 		end
+	elseif command == "testlogs" then
+		if rest == "clear" then GRA:ClearTestLogs() else GRA:GenerateTestLogs() end
 	elseif command == "resetsize" then
 		-- TODO: 
 	else

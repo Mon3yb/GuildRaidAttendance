@@ -111,8 +111,9 @@ select(2, ...).L = setmetatable({
 		<img src="Interface\AddOns\GuildRaidAttendance\Media\Help\loot_distr_3.tga" height="256" align="center"/>
 	]],
 	["ARSeason"] = "AR Season",
-	["r97-retail.7"] = [[
-		<h1>Private retail fix-up, updates 3 to 7</h1>
+	["r97-retail.8"] = [[
+		<h1>Private retail fix-up, updates 3 to 8</h1>
+		<p>|cFF00CCFF/gra testlogs|r creates fake raid logs for the current roster (admin only); |cFF00CCFF/gra testlogs clear|r removes them.</p>
 		<p>The accept button of edit boxes (rename etc.) shows a real checkmark instead of an empty square.</p>
 		<p>Role icons now use the game's own role icons.</p>
 		<p>Alts on the attendance sheet are indented and marked with a grey line.</p>
@@ -142,6 +143,7 @@ select(2, ...).L = setmetatable({
 		<p>|cFF00CCFF/gra minimap|r: show/hide GRA minimap icon.</p>
 		<p>|cFF00CCFF/gra resetposition|r: reset the position of GRA main frame to center.</p>
 		<p>|cFF00CCFF/gra resetscale|r: reset the scale of GRA frames to their defaults.</p>
+		<p>|cFF00CCFF/gra testlogs|r: create fake raid logs on your raid days of the last weeks, for UI tests. |cFF00CCFF/gra testlogs clear|r removes only those.</p>
 		<p>|cFF00CCFF/gra testadmin|r: turn test admin mode on/off for this character (admin rights without a #GRA: line in the guild info).</p>
 	]],
 	["r82-release"] = [[

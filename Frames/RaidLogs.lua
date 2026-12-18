@@ -527,6 +527,16 @@ GRA:RegisterEvent("GRA_ROSTER", "RaidLogsFrame_RosterUpdate", function()
 	end
 end)
 
+-- private fix-up: reload the list after fake test logs were added/removed
+function GRA:ReloadRaidLogsList()
+	updateRequired = nil
+	if raidLogsFrame:IsVisible() then
+		UpdateList()
+	else
+		init = false
+	end
+end
+
 GRA:RegisterEvent("GRA_LOGS_DONE", "RaidLogsFrame_LogsReceived", function(count, dateStrings)
 	GRA:Print(L["%d raid logs have been received: %s"]:format(count, GRA:TableToString(dateStrings)))
 	-- show last of received dates
