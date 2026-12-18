@@ -163,6 +163,7 @@ content:SetScript("OnHyperlinkClick", function(self, linkData, link, button)
         copyEB:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y)
         copyEB:Show()
     else
+        SetListSelected(page) -- links inside a page also move the list highlight
         content:SetHeight(height or 390)
         contentScroll:ResetScroll()
         contentScroll:ResetHeight()
