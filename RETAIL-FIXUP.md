@@ -41,6 +41,9 @@ Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later
 - Help: "About" is now a **Credits** page (first in the list) saying GRA is outdated and no longer
   maintained, with credits, libraries and the license; no "get help/updates" links.
 
+## Update 3 (r97-retail.3)
+- Appearance: the original's unfinished, always-empty "Frame Size" dropdown is hidden; Frame Scale moved up.
+
 ## Testing
 Mock-client load test (`harness/` in the project files folder): loads every file in TOC order
 against the 12.1.7 API lists (Ketho BlizzardInterfaceResources `live`) and runs tracking, boss,

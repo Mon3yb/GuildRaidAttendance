@@ -37,17 +37,7 @@ local fontCB = GRA:CreateCheckButton(appearanceFrame, L["Use Game Font"], nil, f
 end, "GRA_FONT_SMALL")
 fontCB:SetPoint("TOPLEFT", fontSection, 0, -20)
 
------------------------------------------
--- size
------------------------------------------
-local sizeSection = appearanceFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-sizeSection:SetText("|cff80FF00"..L["Frame Size"].."|r")
-sizeSection:SetPoint("TOPLEFT", 5, -75)
-GRA:CreateSeparator(appearanceFrame, sizeSection)
-
-local sizeDropDown = GRA:CreateDropDownMenu(appearanceFrame, appearanceFrame:GetWidth()-10)
-sizeDropDown:SetPoint("TOPLEFT", sizeSection, "BOTTOMLEFT", 0, -10)
-sizeDropDown:SetEnabled(false)
+-- (private fix-up) the unfinished "Frame Size" option of the original is hidden; use Frame Scale
 
 -----------------------------------------
 -- scale
@@ -89,7 +79,7 @@ end
 
 local scaleSection = appearanceFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
 scaleSection:SetText("|cff80FF00"..L["Frame Scale"].."|r")
-scaleSection:SetPoint("TOPLEFT", 5, -145)
+scaleSection:SetPoint("TOPLEFT", 5, -75)
 GRA:CreateSeparator(appearanceFrame, scaleSection)
 
 local scaleDropDown = GRA:CreateDropDownMenu(appearanceFrame, appearanceFrame:GetWidth()-10)
