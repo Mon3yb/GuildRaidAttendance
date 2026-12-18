@@ -5,6 +5,7 @@ local CLASS_ROLES = {
     ["DEATHKNIGHT"] = {"TANK", "DPS"},
     ["DEMONHUNTER"] = {"TANK", "DPS"},
     ["DRUID"] = {"TANK", "HEALER", "DPS"},
+    ["EVOKER"] = {"HEALER", "DPS"},
     ["HUNTER"] = {"DPS"},
     ["MAGE"] = {"DPS"},
     ["MONK"] = {"TANK", "HEALER", "DPS"},
@@ -412,7 +413,7 @@ local function CreatePlayerGrid(name)
     end)
 
     g.roles = {}
-    local roles = CLASS_ROLES[_G[GRA_R_Roster][name]["class"]]
+    local roles = CLASS_ROLES[_G[GRA_R_Roster][name]["class"]] or {"TANK", "HEALER", "DPS"} -- unknown/new class
     for i = #roles, 1, -1 do
         g.roles[roles[i]] = GRA:CreateButton(g, "", "none", {16, 16})
         g.roles[roles[i]]:SetAlpha(.2)
@@ -446,7 +447,8 @@ local function CreatePlayerGrid(name)
         _G[GRA_R_Roster][name]["role"] = "DPS"
         g.roles["DPS"]:SetAlpha(1)
     else
-        g.roles[_G[GRA_R_Roster][name]["role"]]:SetAlpha(1)
+        local rb = g.roles[_G[GRA_R_Roster][name]["role"]] or g.roles["DPS"]
+        if rb then rb:SetAlpha(1) end
     end
 
     g:SetScript("OnClick", function(self, button)
@@ -594,7 +596,7 @@ LoadRoster = function()
 
     table.sort(sorted, function(a, b)
 		if a[2] ~= b[2] then
-			return GRA:GetIndex(gra.CLASS_ORDER, a[2]) < GRA:GetIndex(gra.CLASS_ORDER, b[2])
+			return (GRA:GetIndex(gra.CLASS_ORDER, a[2]) or 99) < (GRA:GetIndex(gra.CLASS_ORDER, b[2]) or 99)
 		else
             return a[1] < b[1]
 		end

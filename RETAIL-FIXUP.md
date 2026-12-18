@@ -44,6 +44,7 @@ Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later
 ## Update 3 (r97-retail.3)
 - Appearance: the original's unfinished, always-empty "Frame Size" dropdown is hidden; Frame Scale moved up.
 - r97-retail.4: "Archived Logs (BETA)" button label shortened to "Archived Logs" (was cut off).
+- r97-retail.5: Evoker added to the class order and roster editor roles (the editor stayed empty with an Evoker in the roster); class sorts tolerate unknown classes.
 
 ## Testing
 Mock-client load test (`harness/` in the project files folder): loads every file in TOC order

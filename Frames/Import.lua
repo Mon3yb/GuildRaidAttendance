@@ -189,7 +189,7 @@ RefreshGroupRoster = function()
 
 	table.sort(currentInGroup, function(a, b)
 		if a[2] ~= b[2] then
-			return GRA:GetIndex(gra.CLASS_ORDER, a[2]) < GRA:GetIndex(gra.CLASS_ORDER, b[2])
+			return (GRA:GetIndex(gra.CLASS_ORDER, a[2]) or 99) < (GRA:GetIndex(gra.CLASS_ORDER, b[2]) or 99)
 		else
             return a[1] < b[1]
 		end

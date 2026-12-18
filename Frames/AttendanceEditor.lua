@@ -139,7 +139,7 @@ function GRA:CreateAttendanceEditor(parent)
             elseif a[4] ~= b[4] then
                 return a[5] > b[5]
             elseif a[6] ~= b[6] then
-                return GRA:GetIndex(gra.CLASS_ORDER, a[6]) < GRA:GetIndex(gra.CLASS_ORDER, b[6])
+                return (GRA:GetIndex(gra.CLASS_ORDER, a[6]) or 99) < (GRA:GetIndex(gra.CLASS_ORDER, b[6]) or 99)
             else
                 return a[1] < b[1]
             end 

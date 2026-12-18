@@ -111,8 +111,9 @@ select(2, ...).L = setmetatable({
 		<img src="Interface\AddOns\GuildRaidAttendance\Media\Help\loot_distr_3.tga" height="256" align="center"/>
 	]],
 	["ARSeason"] = "AR Season",
-	["r97-retail.4"] = [[
-		<h1>Private retail fix-up, updates 3 and 4</h1>
+	["r97-retail.5"] = [[
+		<h1>Private retail fix-up, updates 3 to 5</h1>
+		<p>Evokers are supported: the Roster Editor no longer stays empty when the roster has an Evoker.</p>
 		<p>Appearance: the unfinished "Frame Size" option is hidden. Use Frame Scale instead.</p>
 		<p>The "Archived Logs" button no longer has the cut-off "(BETA)" suffix.</p>
 	]],
