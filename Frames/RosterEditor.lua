@@ -308,7 +308,7 @@ local function SaveChanges()
 
     -- primary role changed info
     for n, t in pairs(roleChanged) do
-        table.insert(roleChangedDetails, GRA:GetClassColoredName(n, t[3]) .. "|TInterface\\AddOns\\GuildRaidAttendance\\Media\\Roles\\" .. t[1] .. ".blp:0|t")
+        table.insert(roleChangedDetails, GRA:GetClassColoredName(n, t[3]) .. GRA:GetRoleIconMarkup(t[1]))
     end
 
     -- main changed info
@@ -417,7 +417,7 @@ local function CreatePlayerGrid(name)
     for i = #roles, 1, -1 do
         g.roles[roles[i]] = GRA:CreateButton(g, "", "none", {16, 16})
         g.roles[roles[i]]:SetAlpha(.2)
-        g.roles[roles[i]]:SetNormalTexture([[Interface\AddOns\GuildRaidAttendance\Media\Roles\]] .. roles[i])
+        GRA:SetRoleIcon(g.roles[roles[i]], roles[i])
         g.roles[roles[i]]:SetScript("OnClick", function()
             for roleName, roleBtn in pairs(g.roles) do
                 if roleName ~= roles[i] then

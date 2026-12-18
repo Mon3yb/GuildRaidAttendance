@@ -11,6 +11,15 @@ function GRA:IsSecret(v)
 	return false
 end
 
+-- role icons (private fix-up): Blizzard's own role atlases instead of the old 16px BLP files
+local ROLE_ATLAS = {TANK = "roleicon-tiny-tank", HEALER = "roleicon-tiny-healer", DPS = "roleicon-tiny-dps"}
+function GRA:SetRoleIcon(button, role)
+	button:SetNormalAtlas(ROLE_ATLAS[role] or ROLE_ATLAS.DPS)
+end
+function GRA:GetRoleIconMarkup(role)
+	return "|A:" .. (ROLE_ATLAS[role] or ROLE_ATLAS.DPS) .. ":14:14|a"
+end
+
 -- #GRA:admin1,admin2
 -- permission control
 function GRA:IsAdmin()

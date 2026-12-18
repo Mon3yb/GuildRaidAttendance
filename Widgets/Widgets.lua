@@ -1044,7 +1044,7 @@ function GRA:CreateRow(frame, width, mainName, onDoubleClick)
 	row.primaryRole:SetPoint("LEFT", 2, 0)
 	row.primaryRole:SetScript("OnEnter", row.Highlight)
 	row.primaryRole:SetScript("OnLeave", row.Unhighlight)
-	row.primaryRole:SetNormalTexture([[Interface\AddOns\GuildRaidAttendance\Media\Roles\]] .. (_G[GRA_R_Roster][mainName]["role"] or "DPS"))
+	GRA:SetRoleIcon(row.primaryRole, _G[GRA_R_Roster][mainName]["role"])
 
 	-- ar 30
 	row.ar30Grid = GRA:CreateGrid(row, gra.size.grid_others, " ", {.7,.7,.7,.1}, true)
@@ -1171,7 +1171,13 @@ function GRA:CreateRow(frame, width, mainName, onDoubleClick)
 		row.alts[altName].nameGrid = GRA:CreateGrid(row, gra.size.grid_name, GRA:GetClassColoredName(altName), {.7,.7,.7,.1})
 		row.alts[altName].nameGrid:SetBackdropBorderColor(0, 0, 0, 1)
 		row.alts[altName].nameGrid:GetFontString():ClearAllPoints()
-		row.alts[altName].nameGrid:GetFontString():SetPoint("LEFT", 20, 0)
+		row.alts[altName].nameGrid:GetFontString():SetPoint("LEFT", 27, 0) -- alts indented (private fix-up)
+		row.alts[altName].nameGrid:GetFontString():SetPoint("RIGHT", -2, 0)
+		row.alts[altName].nameGrid:GetFontString():SetWordWrap(false)
+		local altMark = row.alts[altName].nameGrid:CreateTexture(nil, "ARTWORK")
+		altMark:SetColorTexture(.6, .6, .6, .8)
+		altMark:SetSize(2, gra.size.height - 8)
+		altMark:SetPoint("LEFT", 4, 0)
 		row.alts[altName].nameGrid:SetNormalFontObject("GRA_FONT_TEXT")
 		row.alts[altName].nameGrid:SetPoint("TOP", row.nameGrid, 0, - altsNum * gra.size.height + altsNum)
 		row.alts[altName].nameGrid:SetScript("OnEnter", row.Highlight)
@@ -1179,11 +1185,11 @@ function GRA:CreateRow(frame, width, mainName, onDoubleClick)
 
 		-- primaryRole
 		row.alts[altName].primaryRole = GRA:CreateButton(row.alts[altName].nameGrid, "", "none", {16, 16})
-		row.alts[altName].primaryRole:SetAlpha(.7)
-		row.alts[altName].primaryRole:SetPoint("LEFT", 2, 0)
+		row.alts[altName].primaryRole:SetAlpha(.5)
+		row.alts[altName].primaryRole:SetPoint("LEFT", 9, 0)
 		row.alts[altName].primaryRole:SetScript("OnEnter", row.Highlight)
 		row.alts[altName].primaryRole:SetScript("OnLeave", row.Unhighlight)
-		row.alts[altName].primaryRole:SetNormalTexture([[Interface\AddOns\GuildRaidAttendance\Media\Roles\]] .. (_G[GRA_R_Roster][altName]["role"] or "DPS"))
+		GRA:SetRoleIcon(row.alts[altName].primaryRole, _G[GRA_R_Roster][altName]["role"])
 
 		-- dateGrids
 		for i = 1, #row.dateGrids do

@@ -42,9 +42,9 @@ statusFrame:SetFrameLevel(7)
 local membersText = statusFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
 membersText:SetPoint("LEFT", 2, 0)
 
-local tankIcon = "|TInterface\\AddOns\\GuildRaidAttendance\\Media\\Roles\\TANK.blp:0|t"
-local healerIcon = "|TInterface\\AddOns\\GuildRaidAttendance\\Media\\Roles\\HEALER.blp:0|t"
-local dpsIcon = "|TInterface\\AddOns\\GuildRaidAttendance\\Media\\Roles\\DPS.blp:0|t"
+local tankIcon = GRA:GetRoleIconMarkup("TANK")
+local healerIcon = GRA:GetRoleIconMarkup("HEALER")
+local dpsIcon = GRA:GetRoleIconMarkup("DPS")
 local function UpdateMemberInfo()
 	local tank, healer, dps = 0, 0, 0
 	for n, t in pairs(_G[GRA_R_Roster]) do
