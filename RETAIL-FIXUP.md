@@ -66,6 +66,8 @@ Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later
   to Blizzard calendar tables; secret MOTD guard; frame pools and no per-frame layout measuring; Invite button removed.
 - r97-retail.15: released under the MIT License with the original author's explicit permission. Credits,
   TOC metadata and the Help > Credits page updated; website and issue links point to this repository.
+- 1.0.0: new version numbering, replacing the `r97-retail.N` scheme (1.0.0 is r97-retail.15 renumbered).
+  Releases are built by the GitHub Actions packager workflow from pushed tags.
 
 ## Testing
 Mock-client load test (`harness/` in the project files folder): loads every file in TOC order

@@ -111,7 +111,7 @@ select(2, ...).L = setmetatable({
 		<img src="Interface\AddOns\GuildRaidAttendance\Media\Help\loot_distr_3.tga" height="256" align="center"/>
 	]],
 	["ARSeason"] = "AR Season",
-	["r97-retail.15"] = [[
+	["1.0.0"] = [[
 		<h1>What's new since the original r97</h1>
 		<p>|cffaaaaaaRetail fix-up for Midnight (12.x). Attendance only: EPGP, DKP and loot tools are removed. MIT-licensed with the original author's permission (Help > Credits).|r</p>
 		<br/>

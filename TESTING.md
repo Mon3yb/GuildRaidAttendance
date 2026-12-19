@@ -1,11 +1,11 @@
-# In-game test: r97-retail.15 (fixes A–G from REVIEW.md)
+# In-game test: 1.0.0 (fixes A–G from REVIEW.md)
 
 One combined checklist from the seven fix sessions. None of these fixes has been tested in game yet; everything
 below was only checked with syntax checks and stub tests outside the game. Tick each box, and note anything odd
 next to it (with the Lua error text if there is one).
 
 Legend: **[A]**–**[G]** = the fix session, the finding IDs refer to `REVIEW.md`. **(2)** = needs a second character
-or a guild mate in your group, also on r97-retail.15.
+or a guild mate in your group, also on 1.0.0.
 
 ## 0. Setup
 
@@ -15,7 +15,7 @@ or a guild mate in your group, also on r97-retail.15.
 - [ ] Copy the `review/2026-12` checkout into `Interface/AddOns/GuildRaidAttendance` (without `.git`).
 - [ ] **Restart the client fully.** The TOC and the file list changed, so `/reload` is not enough.
 - [ ] Turn on Lua errors: `/console scriptErrors 1`, or use BugSack.
-- [ ] At login the What's New window shows **r97-retail.15** with the new section, and the addon list shows version r97-retail.15.
+- [ ] At login the What's New window shows **1.0.0** with the new section, and the addon list shows version 1.0.0.
 
 ## 1. Login, header, sheet (solo, as admin)
 

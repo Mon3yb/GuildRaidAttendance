@@ -2,7 +2,7 @@
 ## Title: |cff80FF00Guild|r Raid Attendance
 ## Notes: Keeps track of raid attendance for guild. Retail fix-up (attendance and export only, no EPGP/DKP/loot).
 ## Notes-zhCN: 记录公会活动出勤。
-## Version: r97-retail.15
+## Version: 1.0.0
 ## Author: Mon3yb
 ## X-Credits: Original addon by enderneko (KevinSK)
 ## X-License: MIT
