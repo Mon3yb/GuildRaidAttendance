@@ -1,0 +1,39 @@
+# Packages the addon with the BigWigs packager.
+# - Push a tag (e.g. r97-retail.16): builds the zip and attaches it to a GitHub release of that tag.
+# - Run manually (Actions > Package > Run workflow): dry run, the zip is kept as a workflow artifact.
+name: Package
+
+on:
+  push:
+    tags:
+      - '**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    env:
+      GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+      # Add CF_API_KEY / WAGO_API_TOKEN / WOWI_API_TOKEN as repository secrets to upload there too.
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Package
+        uses: BigWigsMods/packager@v2
+        with:
+          # -d: dry run (no uploads) when started by hand
+          args: ${{ github.event_name == 'workflow_dispatch' && '-d' || '' }}
+
+      - name: Keep the zip as an artifact (dry run)
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@v4
+        with:
+          name: GuildRaidAttendance-package
+          path: .release/*.zip
+          if-no-files-found: error

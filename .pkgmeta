@@ -1,2 +1,15 @@
 package-as: GuildRaidAttendance
 enable-nolib-creation: no
+
+# Not part of the addon package (the packager already skips .git*, .pkgmeta and .github).
+ignore:
+    - REVIEW.md
+    - TESTING.md
+    - .todo
+    # help pages that are no longer listed in Help
+    - Media/Help/loot_distr_1.tga
+    - Media/Help/loot_distr_2.tga
+    - Media/Help/loot_distr_3.tga
+    - Media/Help/raid_log_entries_1.tga
+    - Media/Help/raid_log_entries_2.tga
+    - Media/Help/raid_log_entries_3.tga
