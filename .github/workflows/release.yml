@@ -36,4 +36,5 @@ jobs:
         with:
           name: GuildRaidAttendance-package
           path: .release/*.zip
+          include-hidden-files: true
           if-no-files-found: error
