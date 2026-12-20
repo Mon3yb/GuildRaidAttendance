@@ -146,23 +146,42 @@ local function ApplyFrameBorder(border)
 	border:SetBackdrop({edgeFile = "Interface\\DialogFrame\\UI-DialogBox-Border", edgeSize = 24})
 end
 
+local BORDER_PAD = 5
+-- the background stops inside the metal edges, so its square corners do not show past the rounded ones
+-- (the metal is thinner on the right and at the bottom; in game 2026-12-20 an even 4 left a gap there)
+local BG_INSET_TOPLEFT, BG_INSET_BOTTOMRIGHT = 4, 1
+local function InsetInBorder(tex, border)
+	tex:SetPoint("TOPLEFT", border, "TOPLEFT", BG_INSET_TOPLEFT, -BG_INSET_TOPLEFT)
+	tex:SetPoint("BOTTOMRIGHT", border, "BOTTOMRIGHT", -BG_INSET_BOTTOMRIGHT, BG_INSET_BOTTOMRIGHT)
+end
+
 skins.window = function(f)
 	local header = f.header
 	if f.graShadow then f.graShadow:Hide() end
 
 	local border = CreateFrame("Frame", nil, f, "BackdropTemplate")
 	f.graBorder = border
-	border:SetPoint("TOPLEFT", header or f, "TOPLEFT")
-	border:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT")
+	-- the metal border is drawn inside its frame: put it BORDER_PAD outside the window, so it does not
+	-- cover content placed near the edges (side panels place theirs 5 from the edge)
+	border:SetPoint("TOPLEFT", header or f, "TOPLEFT", -BORDER_PAD, 0)
+	border:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", BORDER_PAD, -BORDER_PAD)
+	-- a panel attached to the right of another window: move it out by both borders
+	for i = 1, f:GetNumPoints() do
+		local point, rel, relPoint, x, y = f:GetPoint(i)
+		if rel and rel.graBorderPadded and (relPoint == "TOPRIGHT" or relPoint == "BOTTOMRIGHT") then
+			f:SetPoint(point, rel, relPoint, x + 2 * BORDER_PAD, y)
+		end
+	end
+	f.graBorderPadded = true
 	border:SetFrameLevel(f:GetFrameLevel())
 
 	local bg = border:CreateTexture(nil, "BACKGROUND", nil, -8)
-	bg:SetAllPoints()
+	InsetInBorder(bg, border)
 	bg:SetColorTexture(.05, .05, .05, .95) -- under the background, in case it is missing
 	local tile = border:CreateTexture(nil, "BACKGROUND", nil, -7)
-	tile:SetAllPoints()
+	InsetInBorder(tile, border)
 	local dim = border:CreateTexture(nil, "BACKGROUND", nil, -6)
-	dim:SetAllPoints()
+	InsetInBorder(dim, border)
 	windowBackgrounds[#windowBackgrounds + 1] = {tile = tile, dim = dim}
 	SetBackground(tile, dim)
 	ApplyFrameBorder(border)
@@ -175,7 +194,8 @@ skins.window = function(f)
 		if close and close:GetText() == "×" then
 			local c = CreateFrame("Button", nil, header, "UIPanelCloseButton")
 			c:SetFrameLevel(header:GetFrameLevel() + 5)
-			c:SetPoint("CENTER", close, "CENTER", 2, 0)
+			-- in the top-right corner of the metal frame, like Blizzard's own windows (their default anchor)
+			c:SetPoint("TOPRIGHT", border, "TOPRIGHT", 1, 0)
 			c:SetScript("OnClick", function()
 				local onClick = close:GetScript("OnClick")
 				if onClick then onClick(close, "LeftButton") end
@@ -183,6 +203,12 @@ skins.window = function(f)
 			close:SetAlpha(0)
 			close:EnableMouse(false)
 			header.blizzardCloseBtn = c
+		end
+		-- the main window's TRACK button: a bit lower than the title bar, 1 from the left edge
+		if header.trackBtn then
+			header.trackBtn:SetHeight(18)
+			header.trackBtn:ClearAllPoints()
+			header.trackBtn:SetPoint("LEFT", header, "LEFT", 1, 0)
 		end
 	end
 end

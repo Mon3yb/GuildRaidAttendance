@@ -377,15 +377,18 @@ end
 -----------------------------------------
 -- sheet legend
 -----------------------------------------
-local legendFrame = CreateFrame("Frame", nil, gra.mainFrame.header)
-legendFrame:SetSize(29, 8)
-legendFrame:SetPoint("BOTTOMRIGHT", gra.mainFrame.header.closeBtn, "BOTTOMLEFT", -1, 0)
+-- in the free corner above the Name column (it was in the title bar, next to the close button)
+local legendFrame = CreateFrame("Frame", nil, attendanceFrame)
+legendFrame:SetSize(44, 12)
+legendFrame:SetPoint("TOPLEFT", attendanceFrame, "TOPLEFT", 2, -2)
+legendFrame:SetFrameLevel(9) -- above the header frame, for the tooltip
+legendFrame:EnableMouse(true)
 legendFrame.tex = legendFrame:CreateTexture()
 legendFrame.tex:SetTexture([[Interface\AddOns\GuildRaidAttendance\Media\legend.tga]])
-legendFrame.tex:SetPoint("BOTTOMLEFT")
+legendFrame.tex:SetAllPoints()
 
 legendFrame:SetScript("OnEnter", function(self)
-	GRA_Tooltip:SetOwner(self, "ANCHOR_LEFT", -1, -8)
+	GRA_Tooltip:SetOwner(self, "ANCHOR_RIGHT", 2, 0)
 	GRA_Tooltip:AddLine(L["Legend"])
 	GRA_Tooltip:AddDoubleLine("|cff00FF00" .. L["Green"] .. "|r - |cffFFFFFF" .. L["Present"])
 	GRA_Tooltip:AddLine("|cffFFFF00" .. L["Yellow"] .. "|r - |cffFFFFFF" .. L["Late Arrival / Early Leave"])
@@ -524,9 +527,11 @@ local function DefaultColumns()
 	return GetSheetWeeks() * #_G[GRA_R_Config]["raidInfo"]["days"]
 end
 
+local MinColumns -- below: the fewest columns that keep the buttons from overlapping
+
 -- the columns shown: the default, or as many as fit the width the user dragged the window to
 local function GetVisibleColumns()
-	return GRA:GetFrameSize("sheetColumns") or DefaultColumns()
+	return math.max(GRA:GetFrameSize("sheetColumns") or DefaultColumns(), MinColumns())
 end
 
 local function MaxOffset()
@@ -1743,15 +1748,35 @@ end
 -- The sheet's width comes from its columns: a dragged width becomes a number of date columns
 -- (at least 4), and the window then snaps to fit them. Minimal mode has no dates: width locked.
 local MIN_COLUMNS = 4
+
+-- the narrowest window that fits the status line (members on the left, buttons on the right) and the
+-- main window's bottom buttons
+local function MinSheetWindowWidth()
+	local right = 0
+	for _, w in ipairs({thisWeekBtn, datePicker, refreshBtn}) do
+		if w:IsShown() then right = right + w:GetWidth() - 1 end
+	end
+	if formerCB:IsShown() then right = right + 8 + formerCB.label:GetStringWidth() + formerCB:GetWidth() end
+	local status = 8 + 2 + membersText:GetStringWidth() + 10 + right + 8
+	return math.ceil(math.max(status, GRA:GetMainButtonsWidth()))
+end
+
+-- the fewest date columns: 4, or more if the window would be too narrow for its buttons
+MinColumns = function()
+	if not sheetFixedWidth then return MIN_COLUMNS end
+	local colW = gra.size.grid_dates - 1
+	return math.max(MIN_COLUMNS, math.ceil((MinSheetWindowWidth() - sheetFixedWidth) / colW))
+end
+
 -- date columns that fit a window width (rounded to the nearest whole column)
 local function ColumnsForWidth(width)
-	return math.max(math.floor((width - sheetFixedWidth) / (gra.size.grid_dates - 1) + .5), MIN_COLUMNS)
+	return math.max(math.floor((width - sheetFixedWidth) / (gra.size.grid_dates - 1) + .5), MinColumns())
 end
 gra.resizeViews["attendance"] = {
 	frame = attendanceFrame,
 	minWidth = function()
 		if GRA_Variables["minimalMode"] or not sheetFixedWidth then return gra.mainFrame:GetWidth() end
-		return sheetFixedWidth + MIN_COLUMNS * (gra.size.grid_dates - 1)
+		return sheetFixedWidth + MinColumns() * (gra.size.grid_dates - 1)
 	end,
 	maxWidth = function()
 		if GRA_Variables["minimalMode"] or not sheetFixedWidth then return gra.mainFrame:GetWidth() end

@@ -42,7 +42,7 @@ end
 
 local fontItems = {}
 for _, f in ipairs(gra.gameFonts) do
-    if _G[f.key] then -- skip a font object a client does not have
+    if f.file or _G[f.object] then -- skip a font object a client does not have
         table.insert(fontItems, {
             ["text"] = L[f.label],
             ["onClick"] = function()

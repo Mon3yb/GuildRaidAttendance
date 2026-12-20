@@ -139,25 +139,63 @@ gra.size = gra.sizes.normal
 -----------------------------------------
 GRA_FORCE_ENGLISH = false
 -----------------------------------------
--- All text uses one of the game's own fonts. The choice is a Blizzard font object, not a
--- file path, so each choice gives the right glyphs on every client language.
+-- All text uses one of the game's own fonts. Two choices follow the game's font objects (the UI and
+-- the chat font): UI addons such as Details or EllesmereUI often replace those with their own font, and
+-- these choices then follow it. The others name the game's font files, which no addon can change; they
+-- are offered for the alphabets they cover (none on Chinese and Korean clients, whose files differ).
 -- GRA_A_Variables["font"]: key of gra.gameFonts, GRA_A_Variables["fontSizeOffset"]: -2..3
 gra.gameFonts = {
-	{key = "GameFontNormal", label = "Friz Quadrata (UI)"},
-	{key = "ChatFontNormal", label = "Arial Narrow (Chat)"},
-	{key = "NumberFontNormal", label = "Numbers"},
-	{key = "QuestFont", label = "Quest"},
-	{key = "Fancy16Font", label = "Morpheus"},
-	{key = "SystemFont_Med1", label = "System"},
+	{key = "ui", label = "UI font (addons)", object = "GameFontNormal"},
+	{key = "chat", label = "Chat font (addons)", object = "ChatFontNormal"},
 }
-gra.DEFAULT_FONT = "GameFontNormal"
+do
+	local locale = GetLocale()
+	local files
+	if locale == "ruRU" then
+		files = {
+			{"friz", "Friz Quadrata", "Fonts\\FRIZQT___CYR.TTF"},
+			{"arialn", "Arial Narrow", "Fonts\\ARIALN.TTF"},
+			{"morpheus", "Morpheus", "Fonts\\MORPHEUS_CYR.TTF"},
+			{"skurri", "Skurri", "Fonts\\SKURRI_CYR.TTF"},
+		}
+	elseif locale ~= "zhCN" and locale ~= "zhTW" and locale ~= "koKR" then
+		files = {
+			{"friz", "Friz Quadrata", "Fonts\\FRIZQT__.TTF"},
+			{"arialn", "Arial Narrow", "Fonts\\ARIALN.TTF"},
+			{"morpheus", "Morpheus", "Fonts\\MORPHEUS.TTF"},
+			{"skurri", "Skurri", "Fonts\\skurri.ttf"},
+		}
+	end
+	for _, f in ipairs(files or {}) do
+		table.insert(gra.gameFonts, {key = f[1], label = f[2], file = f[3]})
+	end
+end
+gra.DEFAULT_FONT = "ui"
 
--- font file of a gra.gameFonts key; falls back to the default UI font
+-- keys saved by the first test builds (font object names)
+local OLD_FONT_KEYS = {
+	GameFontNormal = "ui", ChatFontNormal = "chat", Fancy16Font = "morpheus",
+	NumberFontNormal = "ui", QuestFont = "ui", SystemFont_Med1 = "ui",
+}
+function GRA:NormalizeFontKey(key)
+	key = OLD_FONT_KEYS[key] or key
+	for _, f in ipairs(gra.gameFonts) do
+		if f.key == key then return key end
+	end
+	return gra.DEFAULT_FONT
+end
+
+-- font file of a gra.gameFonts key; falls back to the game's UI font
 function GRA:GetFontFile(key)
-	local fontObject = _G[key or ""]
-	local file = fontObject and fontObject.GetFont and fontObject:GetFont()
-	if not file then file = GameFontNormal:GetFont() end
-	return file
+	for _, f in ipairs(gra.gameFonts) do
+		if f.key == key then
+			if f.file then return f.file end
+			local fontObject = _G[f.object]
+			local file = fontObject and fontObject.GetFont and fontObject:GetFont()
+			if file then return file end
+		end
+	end
+	return (GameFontNormal:GetFont())
 end
 
 -- {name, size offset from gra.size.fontSize, flags, r, g, b, justifyH}
@@ -276,7 +314,7 @@ function frame:ADDON_LOADED(arg1)
 
 		-- font (the bundled fonts and the "useGameFont" option are gone)
 		GRA_A_Variables["useGameFont"] = nil
-		if type(GRA_A_Variables["font"]) ~= "string" then GRA_A_Variables["font"] = gra.DEFAULT_FONT end
+		GRA_A_Variables["font"] = GRA:NormalizeFontKey(GRA_A_Variables["font"])
 		if type(GRA_A_Variables["fontSizeOffset"]) ~= "number" then GRA_A_Variables["fontSizeOffset"] = 0 end
 
 		-- look: modern or blizzard (Widgets/Style.lua), applied once; a change needs a /reload

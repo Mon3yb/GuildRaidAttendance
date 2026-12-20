@@ -586,9 +586,23 @@ local function CreatePicker()
 	f:SetToplevel(true)
 	f:EnableMouse(true)
 	f:Hide()
+	-- drag it anywhere
+	f:SetMovable(true)
+	f:SetClampedToScreen(true)
+	f:RegisterForDrag("LeftButton")
+	f:SetScript("OnDragStart", f.StartMoving)
+	f:SetScript("OnDragStop", function(self)
+		self:StopMovingOrSizing()
+		self.moved = true -- keep the spot until the next reload
+	end)
 
+	local blizzard = GRA:IsBlizzardStyle()
 	f.title = f:CreateFontString(nil, "OVERLAY", "GRA_FONT_NORMAL")
-	f.title:SetPoint("TOPLEFT", 8, -6)
+	if blizzard then
+		f.title:SetPoint("TOP", 0, -4) -- in the frame's title bar
+	else
+		f.title:SetPoint("TOPLEFT", 8, -6)
+	end
 	f.title:SetText(L["Send to raid/party members"])
 
 	f.rows = {}
@@ -610,9 +624,73 @@ local function CreatePicker()
 		last = detail
 	end
 
+	-- raid log chooser under the "Raid logs" row: every log, newest first, ticked ones are sent
+	local LOG_ROW_H, LOG_ROWS = 18, 5
+	local logBox = CreateFrame("Frame", nil, f, "BackdropTemplate")
+	GRA:StylizeFrame(logBox, {0, 0, 0, .3})
+	logBox:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -4)
+	logBox:SetPoint("RIGHT", f, -16, 0)
+	logBox:SetHeight(LOG_ROWS * LOG_ROW_H + 4)
+	GRA:CreateScrollFrame(logBox, -2, 2)
+	logBox.scrollFrame:SetScrollStep(LOG_ROW_H)
+	f.logBox = logBox
+	local logChecks, logDatesAll, logChosen = {}, {}, {}
+
+	local function UpdateLogDetail()
+		wipe(f.dates)
+		for _, d in ipairs(logDatesAll) do
+			if logChosen[d] then f.dates[#f.dates + 1] = d end
+		end
+		table.sort(f.dates)
+		local detail = f.rows.logs.detail
+		if #f.dates > 0 then
+			detail:SetText(L["%d selected: %s"]:format(#f.dates, DateList(f.dates)))
+		else
+			detail:SetText(L["No raid log ticked."])
+		end
+		f:UpdateSize()
+	end
+
+	-- all: log dates newest first; chosen: set of ticked dates
+	function f:SetLogDates(all, chosen)
+		logDatesAll, logChosen = all, chosen
+		local content = logBox.scrollFrame.content
+		for i, d in ipairs(all) do
+			local cb = logChecks[i]
+			if not cb then
+				cb = GRA:CreateCheckButton(content, "", nil, function(checked, self)
+					logChosen[self.date] = checked or nil
+					UpdateLogDetail()
+				end, "GRA_FONT_SMALL")
+				cb:SetPoint("TOPLEFT", 4, -2 - (i - 1) * LOG_ROW_H)
+				logChecks[i] = cb
+			end
+			cb.date = d
+			cb.label:SetText(GRA:FormatDate(d))
+			cb:SetHitRectInsets(0, -cb.label:GetStringWidth(), 0, 0)
+			cb:SetChecked(chosen[d] and true or false)
+			cb:Show()
+		end
+		for i = #all + 1, #logChecks do logChecks[i]:Hide() end
+		logBox.scrollFrame:SetContentHeight(#all * LOG_ROW_H + 4)
+		logBox.scrollFrame:ResetScroll()
+		UpdateLogDetail()
+	end
+
+	-- the list is only active while "Raid logs" is ticked
+	function f:UpdateLogBox()
+		local on = f.rows.logs.cb:IsEnabled() and f.rows.logs.cb:GetChecked()
+		logBox:SetAlpha(on and 1 or .4)
+		for _, cb in ipairs(logChecks) do cb:SetEnabled(on and true or false) end
+	end
+	f.rows.logs.cb.onClick = function()
+		f:UpdateLogBox()
+		f:UpdateSize()
+	end
+
 	f.sizeText = f:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
 	f.sizeText:SetJustifyH("LEFT")
-	f.sizeText:SetPoint("TOPLEFT", last, "BOTTOMLEFT", -18, -10)
+	f.sizeText:SetPoint("TOPLEFT", logBox, "BOTTOMLEFT", -18, -10)
 	f.sizeText:SetPoint("RIGHT", f, -8, 0)
 
 	f.warning = f:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
@@ -621,11 +699,11 @@ local function CreatePicker()
 	f.warning:SetPoint("TOPLEFT", f.sizeText, "BOTTOMLEFT", 0, -4)
 	f.warning:SetPoint("RIGHT", f, -8, 0)
 
-	f.cancelBtn = GRA:CreateButton(f, L["Cancel"], "red", {60, 18}, "GRA_FONT_SMALL")
-	f.cancelBtn:SetPoint("BOTTOMRIGHT")
+	f.cancelBtn = GRA:CreateButton(f, L["Cancel"], "red", {70, 22}, "GRA_FONT_SMALL")
+	f.cancelBtn:SetPoint("BOTTOMRIGHT", blizzard and -4 or 0, blizzard and 4 or 0)
 	f.cancelBtn:SetScript("OnClick", function() f:Hide() end)
 
-	f.sendBtn = GRA:CreateButton(f, L["Send"], "green", {60, 18}, "GRA_FONT_SMALL")
+	f.sendBtn = GRA:CreateButton(f, L["Send"], "green", {70, 22}, "GRA_FONT_SMALL")
 	f.sendBtn:SetPoint("RIGHT", f.cancelBtn, "LEFT", 1, 0)
 	f.sendBtn:SetScript("OnClick", function()
 		local parts = f:GetParts()
@@ -638,6 +716,7 @@ local function CreatePicker()
 		for key, row in pairs(f.rows) do
 			parts[key] = (row.cb:IsEnabled() and row.cb:GetChecked()) and true or nil
 		end
+		if not (f.dates and #f.dates > 0) then parts.logs = nil end
 		return parts
 	end
 
@@ -656,10 +735,11 @@ local function CreatePicker()
 	function f:UpdateHeight()
 		local top, bottom = f:GetTop(), f.warning:GetBottom()
 		if top and bottom then
-			f:SetHeight(math.max(120, GRA:Round(top - bottom + 26)))
+			f:SetHeight(math.max(120, GRA:Round(top - bottom + 32)))
 		end
 	end
 
+	GRA:RegisterStyled("window", f) -- Blizzard style: the game's frame border, like the other windows
 	return f
 end
 
@@ -668,9 +748,11 @@ function GRA:ShowSharePicker(parent, dates, defaults)
 	picker = picker or CreatePicker()
 	picker:SetParent(parent)
 	picker:SetFrameStrata("DIALOG")
-	picker:ClearAllPoints()
-	picker:SetPoint("CENTER", parent)
-	picker.dates = dates or {}
+	if not picker.moved then
+		picker:ClearAllPoints()
+		picker:SetPoint("CENTER", parent)
+	end
+	picker.dates = {}
 	defaults = defaults or {}
 
 	local memberCount, rateCount = 0, 0
@@ -681,17 +763,24 @@ function GRA:ShowSharePicker(parent, dates, defaults)
 		end
 	end
 	local raidInfo = _G[GRA_R_Config]["raidInfo"]
-	local logDates = {}
-	for _, d in pairs(picker.dates) do
-		if _G[GRA_R_RaidLogs][d] then logDates[#logDates + 1] = d end
+	-- every raid log, newest first; ticked: the dates selected in Raid Logs, or else the newest 4
+	local logDates, chosen = {}, {}
+	for d in pairs(_G[GRA_R_RaidLogs]) do
+		if type(d) == "string" and #d == 8 then logDates[#logDates + 1] = d end
 	end
-	table.sort(logDates)
+	table.sort(logDates, function(a, b) return a > b end)
+	for _, d in pairs(dates or {}) do
+		if _G[GRA_R_RaidLogs][d] then chosen[d] = true end
+	end
+	if not next(chosen) then
+		for i = 1, math.min(4, #logDates) do chosen[logDates[i]] = true end
+	end
 
 	local texts = {
 		roster = {L["Roster"], L["%d members with class, role and alts. Replaces the receiver's roster."]:format(memberCount)},
 		settings = {L["Raid settings"], L["Raid days, raid hours %s-%s, late grace, seasons."]:format(raidInfo["startTime"] or "?", raidInfo["endTime"] or "?")},
 		rates = {L["Attendance rates only"], L["Rates of %d members, for members the receiver already has."]:format(rateCount)},
-		logs = {L["Raid logs"], #logDates > 0 and L["%d selected: %s"]:format(#logDates, DateList(logDates)) or L["Select dates in the Raid Logs list first."]},
+		logs = {L["Raid logs"], L["No raid log yet."]},
 	}
 	local enabled = {roster = memberCount > 0, settings = true, rates = rateCount > 0, logs = #logDates > 0}
 	for _, key in ipairs(PART_ORDER) do
@@ -711,6 +800,8 @@ function GRA:ShowSharePicker(parent, dates, defaults)
 		picker.warning:SetText(L["Receivers pick which parts to take over."])
 	end
 
+	picker:SetLogDates(logDates, chosen) -- sets the Raid logs text and picker.dates
+	picker:UpdateLogBox()
 	picker:UpdateSize()
 	picker:Show()
 	picker:SetScript("OnUpdate", picker.UpdateHeight)

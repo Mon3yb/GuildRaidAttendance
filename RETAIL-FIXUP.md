@@ -81,8 +81,10 @@ Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later
   gold) and a gold line where a month starts show where you are; today's date is green. The date box jumps to a
   date, and **This week** (or right-click on the date box) goes back. Days with a raid log that are not raid days
   now get a column too. The season start no longer decides the first column. Costs about one row of height.
-- Unreleased: all text uses one of the **game's own fonts**, picked from a dropdown on the Appearance page (UI,
-  chat, numbers, quest, Morpheus, system font objects, so every client language gets its glyphs), with a font
+- Unreleased: all text uses one of the **game's own fonts**, picked from a dropdown on the Appearance page: the UI or
+  chat font object (they follow UI addons such as Details or EllesmereUI, which replace the game's font objects;
+  in game 2026-12-20 Details had set Expressway on GameFontNormal and Fancy16Font), or the game's font files
+  Friz Quadrata, Arial Narrow, Morpheus, Skurri (Cyrillic files on ruRU, none on zhCN/zhTW/koKR), with a font
   size dropdown (-2 to +3). Changes apply at once. The bundled Calibri and SWF!T pixel fonts and the
   "Use Game Font" option are gone (download about 0.9 MB smaller).
 - Unreleased: the main window is **resizable**: drag the grip in its bottom-right corner, right-click it to reset
@@ -104,6 +106,9 @@ Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later
   overlay (0-80%); both change at once.
 - Unreleased: **Escape** closes the GRA windows. Unused media removed (refresh arrows, role icons, old logos,
   old minimap icon, six help screenshots of removed pages).
+- Unreleased: the **Send** window has the Blizzard look, can be dragged (the spot is kept until a reload) and has
+  bigger buttons. Its "Raid logs" row lists every raid log (newest first) to tick; the dates selected in Raid Logs
+  are ticked, or else the newest 4.
 
 ## Testing
 Mock-client load test (`harness/` in the project files folder): loads every file in TOC order

@@ -160,6 +160,7 @@ end)
 -- track button, change text and color OnClick
 local trackBtn = GRA:CreateButton(gra.mainFrame.header, "TRACK", nil, {60, 22}, "GRA_FONT_PIXEL")
 trackBtn:SetPoint("LEFT", gra.mainFrame.header)
+gra.mainFrame.header.trackBtn = trackBtn -- the Blizzard style places it (Widgets/Style.lua)
 trackBtn:SetScript("OnClick", function()
 	if gra.isTracking then
 		GRA:StopTracking()
@@ -206,6 +207,16 @@ end
 function GRA:SetFrameSize(key, value)
 	if type(GRA_A_Variables["frameSize"]) ~= "table" then GRA_A_Variables["frameSize"] = {} end
 	GRA_A_Variables["frameSize"][key] = value
+end
+
+-- the narrowest main window that fits its bottom buttons (view buttons on the left, Config on the right)
+function GRA:GetMainButtonsWidth()
+	local w = 8 + configBtn:GetWidth() + 8
+	if buttons["attendanceSheetBtn"]:IsShown() then
+		w = w + buttons["attendanceSheetBtn"]:GetWidth() + 5 + buttons["raidLogsBtn"]:GetWidth() + 5
+			+ buttons["archivedLogsBtn"]:GetWidth() + 10
+	end
+	return math.ceil(w)
 end
 
 local function VisibleView()
