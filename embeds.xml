@@ -9,5 +9,4 @@
     <Script file="Libs\LibGuildNotes.lua"/>
     <Script file="Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua"/>
     <Include file="Libs\LibDBIcon-1.0\lib.xml"/>
-    <Script file="Libs\LibSmoothStatusBar-1.0\LibSmoothStatusBar-1.0.lua"/>
 </Ui>

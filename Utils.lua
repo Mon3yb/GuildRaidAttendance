@@ -872,7 +872,7 @@ function GRA:CalcAtendanceRateAndLoots(from, to, progressBar, saveToSV)
 		if progressBar then
 			-- fake value, in order to make "OnValueChanged -> value == maxValue" happen
 			progressBar:SetMaxValue(1)
-			progressBar:SetValue(1)
+			progressBar:SetSmoothedValue(1)
 		end
 	end
 
@@ -931,7 +931,7 @@ function GRA:CalcAtendanceRateAndLoots(from, to, progressBar, saveToSV)
 				end
 
 				if progressBar then
-					progressBar:SetValue(n)
+					progressBar:SetSmoothedValue(n)
 					n = n + 1
 				end
 			end
@@ -1024,7 +1024,7 @@ function GRA:CalcAtendanceRateAndLoots(from, to, progressBar, saveToSV)
 			end
 
 			if progressBar then
-				progressBar:SetValue(n)
+				progressBar:SetSmoothedValue(n)
 				n = n + 1
 			end
 		end

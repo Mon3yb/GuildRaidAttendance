@@ -112,7 +112,6 @@ local about = [[
     <p>Ace3 (AceComm-3.0, AceSerializer-3.0), LibStub, CallbackHandler-1.0: Ace3 team</p>
     <p>LibDeflate: Haoqian He (SafeteeWoW)</p>
     <p>LibDataBroker-1.1: tekkub; LibDBIcon-1.0: funkehdude</p>
-    <p>LibSmoothStatusBar-1.0: ckknight</p>
     <p>LibPixelPerfect, LibGuildNotes: enderneko</p>
     <br/>
     <h1>]]..L["License"]..[[</h1>

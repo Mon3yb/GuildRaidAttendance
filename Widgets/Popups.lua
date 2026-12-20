@@ -1,7 +1,6 @@
 local GRA, gra = unpack(select(2, ...))
 local L = select(2, ...).L
 local LPP = LibStub:GetLibrary("LibPixelPerfect")
-local LSSB = LibStub:GetLibrary("LibSmoothStatusBar-1.0")
 
 -----------------------------------------
 -- popup anchor
@@ -230,7 +229,7 @@ function GRA:CreateDataTransferPopup(text, total, onHide)
 	end)
 
 	local bar = CreateFrame("StatusBar", nil, frame, "BackdropTemplate")
-	LSSB:SmoothBar(bar) -- smooth progress bar
+	Mixin(bar, SmoothStatusBarMixin) -- smooth progress: bar:SetSmoothedValue(v)
 	bar.tex = bar:CreateTexture()
 	bar.tex:SetColorTexture(.5, 1, 0, .8)
 	bar:SetStatusBarTexture(bar.tex)
@@ -299,7 +298,7 @@ function GRA:CreateDataTransferPopup(text, total, onHide)
 
 	function frame:SetTotal(t)
 		total = t or 0
-		bar:SetMinMaxValues(0, total)
+		bar:SetMinMaxSmoothedValue(0, total)
 	end
 
 	function frame:SetValue(value)
@@ -310,7 +309,7 @@ function GRA:CreateDataTransferPopup(text, total, onHide)
 		else
 			RestartTimeout()
 		end
-		bar:SetValue(value)
+		bar:SetSmoothedValue(value)
 	end
 
 	function frame:SetTimeout(seconds, func)
@@ -449,7 +448,7 @@ function GRA:CreateDataTransferSendPopup(name, total, onHide)
 	str:SetPoint("TOPRIGHT", -5, -5)
 
 	local bar = CreateFrame("StatusBar", nil, frame)
-	LSSB:SmoothBar(bar)
+	Mixin(bar, SmoothStatusBarMixin)
 	bar.tex = bar:CreateTexture()
 	bar.tex:SetColorTexture(.5, 1, 0, .8)
 	bar:SetStatusBarTexture(bar.tex)
@@ -472,7 +471,7 @@ function GRA:CreateDataTransferSendPopup(name, total, onHide)
 	end)
 
 	function frame:SetValue(value)
-		bar:SetValue(value)
+		bar:SetSmoothedValue(value)
 	end
 
 	-- test

@@ -1,7 +1,6 @@
 local GRA, gra = unpack(select(2, ...))
 local L = select(2, ...).L
 local LPP = LibStub:GetLibrary("LibPixelPerfect")
-local LSSB = LibStub:GetLibrary("LibSmoothStatusBar-1.0")
 
 local ShowAR, CalcAR
 -- local tooltip = GRA:CreateTooltip("GRA_AttendanceSheetTooltip")
@@ -741,7 +740,7 @@ local function ShowCalcARProgressFrame()
 		calcARProgressFrame.text:SetText(L["Updating attendance rate..."])
 
 		function calcARProgressFrame:SetValue(value)
-			calcARProgressFrame.bar:SetValue(value)
+			calcARProgressFrame.bar:SetSmoothedValue(value)
 		end
 	end
 
