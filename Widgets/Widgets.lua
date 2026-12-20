@@ -1,6 +1,5 @@
 local GRA, gra = unpack(select(2, ...))
 local L = select(2, ...).L
-local LSSB = LibStub:GetLibrary("LibSmoothStatusBar-1.0")
 local LPP = LibStub:GetLibrary("LibPixelPerfect")
 
 -----------------------------------------
@@ -507,19 +506,19 @@ function GRA:CreateProgressBar(frame, width, height, maxValue, func, showText, t
 		bar.text:SetText("0%")
 	end
 
-	bar:SetMinMaxValues(0, maxValue)
+	-- smooth progress: Blizzard's SmoothStatusBarMixin (replaces LibSmoothStatusBar-1.0).
+	-- Progress goes through bar:SetSmoothedValue(v); bar:SetValue(v) jumps straight there.
+	Mixin(bar, SmoothStatusBarMixin)
+	bar:SetMinMaxSmoothedValue(0, maxValue)
 	bar:SetValue(0)
-	LSSB:SmoothBar(bar) -- smooth progress bar
 
 	function bar:SetMaxValue(m)
 		maxValue = m
-		bar:SetMinMaxValues(0, m)
+		bar:SetMinMaxSmoothedValue(0, m)
 	end
 	
 	function bar:Reset()
-		LSSB:ResetBar(bar) -- disable smooth
-		bar:SetValue(0)
-		LSSB:SmoothBar(bar) -- re-enable smooth
+		bar:ResetSmoothedValue(0) -- drop a pending target, back to 0 at once
 	end
 
 	bar:SetScript("OnValueChanged", function(self, value)
