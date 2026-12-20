@@ -27,7 +27,9 @@ function GRA:StylizeFrame(frame, color, border, shadowOffset)
 		shadow:SetPoint("LEFT", shadowOffset[3], 0)
 		shadow:SetPoint("RIGHT", shadowOffset[4], 0)
 		shadow:SetFrameStrata("LOW")
+		frame.graShadow = shadow
 	end
+	GRA:RegisterStyled(shadowOffset and "popup" or "panel", frame)
 end
 
 -----------------------------------------
@@ -58,6 +60,7 @@ function GRA:CreateFrame(title, name, parent, width, height)
 	f.header.closeBtn:SetPoint("RIGHT", f.header, -4, 0)
 	f.header.closeBtn:SetScript("OnClick", function() f:Hide() end)
 
+	GRA:RegisterStyled("window", f)
 	return f
 end
 
@@ -75,7 +78,7 @@ function GRA:CreateMovableFrame(title, name, width, height, font, frameStrata, f
 	f:Hide()
 	LPP:PixelPerfectScale(f)
 	GRA:StylizeFrame(f, nil, nil, {31, -10, -10, 10})
-	-- table.insert(UISpecialFrames, name) -- make it closable with the Escape key
+	if name then table.insert(UISpecialFrames, name) end -- Escape closes the window (retail fix-up)
 	
 	-- header
 	local header = CreateFrame("Frame", nil, f, "BackdropTemplate")
@@ -101,6 +104,7 @@ function GRA:CreateMovableFrame(title, name, width, height, font, frameStrata, f
 	header.closeBtn:SetPoint("RIGHT", header, -4, 0)
 	header.closeBtn:SetScript("OnClick", function() f:Hide() end)
 
+	GRA:RegisterStyled("window", f)
 	return f
 end
 
@@ -322,6 +326,7 @@ function GRA:CreateButton(parent, text, buttonColor, size, font, noBorder, ...)
 
 	SetTooltip(b, "ANCHOR_TOP", 0, 1, ...)
 
+	GRA:RegisterStyled("button", b, buttonColor, size and size[1], size and size[2])
 	return b
 end
 
@@ -426,6 +431,7 @@ function GRA:CreateCheckButton(parent, label, color, onClick, font, ...)
 	
 	SetTooltip(cb, "ANCHOR_TOPLEFT", 0, 0, ...)
 
+	GRA:RegisterStyled("checkbox", cb)
 	return cb
 end
 

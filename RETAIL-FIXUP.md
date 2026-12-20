@@ -90,6 +90,12 @@ Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later
   sheet the width sets the number of date columns (at least 4) and the window snaps to fit them when you let go;
   Raid Logs and Archived Logs keep their own width; the calendar and minimal mode keep a fixed width. Sizes are in
   unscaled units, so Frame Scale still scales the whole window.
+- Unreleased: two **styles**, chosen on the Appearance page (needs a reload): Modern (the flat look) and
+  Blizzard (the game's metal frame border with rock background, red buttons, minimal checkboxes, dropdown buttons,
+  close button and tooltip border; gold instead of green accents). `Widgets/Style.lua`: widgets register as they
+  are built and the style is applied at ADDON_LOADED. Lists, rows and sheet cells stay flat in both.
+- Unreleased: **Escape** closes the GRA windows. Unused media removed (refresh arrows, role icons, old logos,
+  old minimap icon, six help screenshots of removed pages).
 
 ## Testing
 Mock-client load test (`harness/` in the project files folder): loads every file in TOC order

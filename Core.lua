@@ -165,6 +165,7 @@ local fontObjects = {
 	{"GRA_FONT_TEXT3", 2, "", .5, .9, 0, "LEFT"},
 	{"GRA_FONT_SMALL", 0, "", 1, 1, 1, "CENTER"},                 -- small button
 	{"GRA_FONT_SMALL_DISABLED", 0, "", .4, .4, .4, "CENTER"},
+	{"GRA_FONT_SMALL_GOLD", 0, "", 1, .82, 0, "CENTER"},          -- button text, Blizzard style
 	{"GRA_FONT_NORMAL", 2, "", .5, 1, 0, "CENTER"},               -- header
 	{"GRA_FONT_TITLE", 2, "", .5, 1, 0, "CENTER"},
 	{"GRA_FONT_BUTTON", 4, "", 1, 1, 1, "CENTER"},                -- large button
@@ -275,6 +276,10 @@ function frame:ADDON_LOADED(arg1)
 		GRA_A_Variables["useGameFont"] = nil
 		if type(GRA_A_Variables["font"]) ~= "string" then GRA_A_Variables["font"] = gra.DEFAULT_FONT end
 		if type(GRA_A_Variables["fontSizeOffset"]) ~= "number" then GRA_A_Variables["fontSizeOffset"] = 0 end
+
+		-- look: modern or blizzard (Widgets/Style.lua), applied once; a change needs a /reload
+		if GRA_A_Variables["style"] ~= "blizzard" then GRA_A_Variables["style"] = "modern" end
+		GRA:ApplyStyle(GRA_A_Variables["style"])
 
 		-- window size, set by dragging the corner of the main window (Frames/Main.lua)
 		if type(GRA_A_Variables["frameSize"]) ~= "table" then GRA_A_Variables["frameSize"] = {} end

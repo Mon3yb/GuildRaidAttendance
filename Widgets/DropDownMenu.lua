@@ -17,6 +17,7 @@ function GRA:CreateDropDownMenu(parent, width)
 	menu.button:SetNormalTexture([[Interface\AddOns\GuildRaidAttendance\Media\dropdown]])
 	menu.button:SetPushedTexture([[Interface\AddOns\GuildRaidAttendance\Media\dropdown-pushed]])
 	menu.button:SetDisabledTexture([[Interface\AddOns\GuildRaidAttendance\Media\dropdown-disabled]])
+	GRA:RegisterStyled("dropdownButton", menu.button)
 	
 	-- selected item: just let you know which menu item is selected
 	menu.text = menu:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
@@ -197,6 +198,7 @@ function GRA:CreateScrollDropDownMenu(parent, width)
 	button:SetNormalTexture([[Interface\AddOns\GuildRaidAttendance\Media\dropdown]])
 	button:SetPushedTexture([[Interface\AddOns\GuildRaidAttendance\Media\dropdown-pushed]])
 	button:SetDisabledTexture([[Interface\AddOns\GuildRaidAttendance\Media\dropdown-disabled]])
+	GRA:RegisterStyled("dropdownButton", button)
 	
 	-- selected item: just let you know which menu item is selected
 	menu.text = menu:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")

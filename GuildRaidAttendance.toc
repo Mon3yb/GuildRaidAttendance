@@ -29,6 +29,7 @@ Comm.lua
 Track.lua
 Seasons.lua
 
+Widgets\Style.lua
 Widgets\TooltipTemplate.xml
 Widgets\Tooltip.lua
 Widgets\Widgets.lua

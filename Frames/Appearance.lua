@@ -2,7 +2,7 @@ local GRA, gra = unpack(select(2, ...))
 local L = select(2, ...).L
 local LPP = LibStub:GetLibrary("LibPixelPerfect")
 
-local appearanceFrame = GRA:CreateFrame(L["Appearance"] .. " (WIP)", "GRA_AppearanceFrame", gra.mainFrame, 151, gra.mainFrame:GetHeight())
+local appearanceFrame = GRA:CreateFrame(L["Appearance"], "GRA_AppearanceFrame", gra.mainFrame, 151, gra.mainFrame:GetHeight())
 gra.appearanceFrame = appearanceFrame
 appearanceFrame:SetPoint("TOPLEFT", gra.mainFrame, "TOPRIGHT", 2, 0)
 appearanceFrame.header.closeBtn:SetText("←")
@@ -155,12 +155,56 @@ end
 scaleDropDown:SetItems(items)
 
 -----------------------------------------
+-- style (Widgets/Style.lua)
+-----------------------------------------
+local styleSection = appearanceFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
+styleSection:SetText("|cff80FF00"..L["Style"].."|r")
+styleSection:SetPoint("TOPLEFT", 5, -165)
+GRA:CreateSeparator(appearanceFrame, styleSection)
+
+local styleDropDown = GRA:CreateDropDownMenu(appearanceFrame, appearanceFrame:GetWidth()-10)
+styleDropDown:SetPoint("TOPLEFT", styleSection, "BOTTOMLEFT", 0, -10)
+
+local styleNames = {
+    ["modern"] = L["Modern"],
+    ["blizzard"] = L["Blizzard"],
+}
+
+local styleTip = appearanceFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
+styleTip:SetJustifyH("LEFT")
+styleTip:SetSpacing(3)
+styleTip:SetPoint("TOPLEFT", styleDropDown, "BOTTOMLEFT", 0, -5)
+styleTip:SetPoint("TOPRIGHT", styleDropDown, "BOTTOMRIGHT", 0, -5)
+
+local function UpdateStyleTip()
+    if GRA_A_Variables["style"] ~= GRA:GetStyle() then
+        styleTip:SetText(gra.colors.firebrick.s .. L["Reload the UI to change the style."])
+    else
+        styleTip:SetText("")
+    end
+end
+
+local styleItems = {}
+for _, style in ipairs(gra.STYLES) do
+    table.insert(styleItems, {
+        ["text"] = styleNames[style],
+        ["onClick"] = function()
+            GRA_A_Variables["style"] = style
+            UpdateStyleTip()
+        end,
+    })
+end
+styleDropDown:SetItems(styleItems)
+
+-----------------------------------------
 -- OnShow/Hide
 -----------------------------------------
 appearanceFrame:SetScript("OnShow", function()
     fontDropDown:SetSelected(FontLabel(GRA_A_Variables["font"]))
     fontSizeDropDown:SetSelected(FontSizeLabel(GRA_A_Variables["fontSizeOffset"]))
     scaleDropDown:SetSelected(scaleFactors[GRA_A_Variables["scaleFactor"]])
+    styleDropDown:SetSelected(styleNames[GRA_A_Variables["style"]] or styleNames["modern"])
+    UpdateStyleTip()
 end)
 
 appearanceFrame:SetScript("OnHide", function(self)
