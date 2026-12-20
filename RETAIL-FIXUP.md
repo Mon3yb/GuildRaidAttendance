@@ -93,7 +93,9 @@ Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later
 - Unreleased: two **styles**, chosen on the Appearance page (needs a reload): Modern (the flat look) and
   Blizzard (the game's metal frame border with rock background, red buttons, minimal checkboxes, dropdown buttons,
   close button and tooltip border; gold instead of green accents). `Widgets/Style.lua`: widgets register as they
-  are built and the style is applied at ADDON_LOADED. Lists, rows and sheet cells stay flat in both.
+  are built and the style is applied at ADDON_LOADED. Lists, rows and sheet cells stay flat in both. The Blizzard style's window background
+  is chosen on the Appearance page (rock, brown rock, two parchments, stone, wood, bank, dark) with a darkening
+  overlay (0-80%); both change at once.
 - Unreleased: **Escape** closes the GRA windows. Unused media removed (refresh arrows, role icons, old logos,
   old minimap icon, six help screenshots of removed pages).
 

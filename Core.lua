@@ -279,6 +279,8 @@ function frame:ADDON_LOADED(arg1)
 
 		-- look: modern or blizzard (Widgets/Style.lua), applied once; a change needs a /reload
 		if GRA_A_Variables["style"] ~= "blizzard" then GRA_A_Variables["style"] = "modern" end
+		if type(GRA_A_Variables["styleBackground"]) ~= "string" then GRA_A_Variables["styleBackground"] = gra.DEFAULT_STYLE_BACKGROUND end
+		if type(GRA_A_Variables["styleBackgroundDim"]) ~= "number" then GRA_A_Variables["styleBackgroundDim"] = 0 end
 		GRA:ApplyStyle(GRA_A_Variables["style"])
 
 		-- window size, set by dragging the corner of the main window (Frames/Main.lua)

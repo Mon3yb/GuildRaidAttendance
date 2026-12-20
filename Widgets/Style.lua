@@ -96,6 +96,47 @@ skins.popup = function(f)
 end
 skins.tooltip = skins.popup
 
+-- window backgrounds (Blizzard style), chosen on the Appearance page and changed at once.
+-- GRA_A_Variables["styleBackground"]: a key of gra.STYLE_BACKGROUNDS, ["styleBackgroundDim"]: 0..0.9
+gra.STYLE_BACKGROUNDS = {
+	{key = "rock", label = "Rock", file = [[Interface\FrameGeneral\UI-Background-Rock]]},
+	{key = "rockBrown", label = "Rock (brown)", atlas = "UI-Background-Rock-Brown"},
+	{key = "parchment", label = "Parchment (map)", atlas = "AdventureMap_TileBg_Parchment"},
+	{key = "parchmentMission", label = "Parchment (missions)", atlas = "GarrMission_MissionParchment"},
+	{key = "stone", label = "Stone", atlas = "ClassHall_StoneFrame-BackgroundTile"},
+	{key = "wood", label = "Wood", atlas = "Garr_WoodFrame-BackgroundTile"},
+	{key = "bank", label = "Bank", atlas = "bank-frame-background"},
+	{key = "dark", label = "Dark", atlas = "UI-DialogBox-Background-Dark"},
+}
+gra.DEFAULT_STYLE_BACKGROUND = "rock"
+
+local windowBackgrounds = {} -- {tile, dim} of every skinned window
+
+local function GetBackgroundDef()
+	local key = GRA_A_Variables and GRA_A_Variables["styleBackground"]
+	for _, def in ipairs(gra.STYLE_BACKGROUNDS) do
+		if def.key == key then return def end
+	end
+	return gra.STYLE_BACKGROUNDS[1]
+end
+
+local function SetBackground(tile, dim)
+	local def = GetBackgroundDef()
+	if def.atlas then
+		tile:SetAtlas(def.atlas, false)
+	else
+		tile:SetTexture(def.file, "REPEAT", "REPEAT")
+	end
+	tile:SetHorizTile(true)
+	tile:SetVertTile(true)
+	dim:SetColorTexture(0, 0, 0, GRA_A_Variables and GRA_A_Variables["styleBackgroundDim"] or 0)
+end
+
+-- apply the saved background and darkness to every window
+function GRA:UpdateStyleBackground()
+	for _, w in ipairs(windowBackgrounds) do SetBackground(w.tile, w.dim) end
+end
+
 -- main windows and their side panels: the game's metal frame around the header and the body
 local function ApplyFrameBorder(border)
 	if NineSliceUtil and NineSliceUtil.ApplyLayoutByName then
@@ -119,12 +160,13 @@ skins.window = function(f)
 
 	local bg = border:CreateTexture(nil, "BACKGROUND", nil, -8)
 	bg:SetAllPoints()
-	bg:SetColorTexture(.05, .05, .05, .95) -- under the rock, in case the file is missing
-	local rock = border:CreateTexture(nil, "BACKGROUND", nil, -7)
-	rock:SetAllPoints()
-	rock:SetTexture([[Interface\FrameGeneral\UI-Background-Rock]], "REPEAT", "REPEAT")
-	rock:SetHorizTile(true)
-	rock:SetVertTile(true)
+	bg:SetColorTexture(.05, .05, .05, .95) -- under the background, in case it is missing
+	local tile = border:CreateTexture(nil, "BACKGROUND", nil, -7)
+	tile:SetAllPoints()
+	local dim = border:CreateTexture(nil, "BACKGROUND", nil, -6)
+	dim:SetAllPoints()
+	windowBackgrounds[#windowBackgrounds + 1] = {tile = tile, dim = dim}
+	SetBackground(tile, dim)
 	ApplyFrameBorder(border)
 
 	HideBackdrop(f)

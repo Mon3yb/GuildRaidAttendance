@@ -170,11 +170,53 @@ local styleNames = {
     ["blizzard"] = L["Blizzard"],
 }
 
+-- Blizzard style: window background and how much it is darkened (changes at once)
+local bgDropDown = GRA:CreateDropDownMenu(appearanceFrame, appearanceFrame:GetWidth()-10)
+bgDropDown:SetPoint("TOPLEFT", styleDropDown, "BOTTOMLEFT", 0, -5)
+
+local function BackgroundLabel(key)
+    for _, def in ipairs(gra.STYLE_BACKGROUNDS) do
+        if def.key == key then return L[def.label] end
+    end
+    return L[gra.STYLE_BACKGROUNDS[1].label]
+end
+
+local bgItems = {}
+for _, def in ipairs(gra.STYLE_BACKGROUNDS) do
+    table.insert(bgItems, {
+        ["text"] = L[def.label],
+        ["onClick"] = function()
+            GRA_A_Variables["styleBackground"] = def.key
+            GRA:UpdateStyleBackground()
+        end,
+    })
+end
+bgDropDown:SetItems(bgItems)
+
+local dimDropDown = GRA:CreateDropDownMenu(appearanceFrame, appearanceFrame:GetWidth()-10)
+dimDropDown:SetPoint("TOPLEFT", bgDropDown, "BOTTOMLEFT", 0, -5)
+
+local function DimLabel(dim)
+    return L["Darken"] .. ": " .. math.floor(dim * 100 + .5) .. "%"
+end
+
+local dimItems = {}
+for _, dim in ipairs({0, .25, .5, .65, .8}) do
+    table.insert(dimItems, {
+        ["text"] = DimLabel(dim),
+        ["onClick"] = function()
+            GRA_A_Variables["styleBackgroundDim"] = dim
+            GRA:UpdateStyleBackground()
+        end,
+    })
+end
+dimDropDown:SetItems(dimItems)
+
 local styleTip = appearanceFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
 styleTip:SetJustifyH("LEFT")
 styleTip:SetSpacing(3)
-styleTip:SetPoint("TOPLEFT", styleDropDown, "BOTTOMLEFT", 0, -5)
-styleTip:SetPoint("TOPRIGHT", styleDropDown, "BOTTOMRIGHT", 0, -5)
+styleTip:SetPoint("TOPLEFT", dimDropDown, "BOTTOMLEFT", 0, -5)
+styleTip:SetPoint("TOPRIGHT", dimDropDown, "BOTTOMRIGHT", 0, -5)
 
 local function UpdateStyleTip()
     if GRA_A_Variables["style"] ~= GRA:GetStyle() then
@@ -204,6 +246,16 @@ appearanceFrame:SetScript("OnShow", function()
     fontSizeDropDown:SetSelected(FontSizeLabel(GRA_A_Variables["fontSizeOffset"]))
     scaleDropDown:SetSelected(scaleFactors[GRA_A_Variables["scaleFactor"]])
     styleDropDown:SetSelected(styleNames[GRA_A_Variables["style"]] or styleNames["modern"])
+    bgDropDown:SetSelected(BackgroundLabel(GRA_A_Variables["styleBackground"]))
+    dimDropDown:SetSelected(DimLabel(GRA_A_Variables["styleBackgroundDim"]))
+    -- only the Blizzard style has a background to choose
+    local blizzard = GRA:IsBlizzardStyle()
+    bgDropDown:SetAlpha(blizzard and 1 or .4)
+    dimDropDown:SetAlpha(blizzard and 1 or .4)
+    bgDropDown:EnableMouse(blizzard)
+    bgDropDown.button:SetEnabled(blizzard)
+    dimDropDown:EnableMouse(blizzard)
+    dimDropDown.button:SetEnabled(blizzard)
     UpdateStyleTip()
 end)
 
