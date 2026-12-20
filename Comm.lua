@@ -1,8 +1,7 @@
 local GRA, gra = unpack(select(2, ...))
 local L = select(2, ...).L
 
-local Compresser = LibStub:GetLibrary("LibCompress")
-local Encoder = Compresser:GetAddonEncodeTable()
+local LibDeflate = LibStub:GetLibrary("LibDeflate")
 local Serializer = LibStub:GetLibrary("AceSerializer-3.0")
 local Comm = LibStub:GetLibrary("AceComm-3.0")
 
@@ -25,7 +24,8 @@ local Comm = LibStub:GetLibrary("AceComm-3.0")
 --   GRA_SH_HEAD  ALERT  header: {parts = {roster = n, settings = true, rates = n, logs = {dates}}, size = bytes}
 --   GRA_SH_DATA  BULK   data:   {roster = {}, settings = {}, rates = {}, logs = {}}
 --   GRA_SH_PROG  ALERT  "<version>|<id>|<done>|<total>", about 20 per transfer (was one per chunk)
--- Payloads are AceSerializer + LibCompress, as before.
+-- Payloads are AceSerializer + LibDeflate (protocol 2; protocol 1 used LibCompress Huffman and is
+-- not readable any more: members on 1.0.1 or older must update).
 --
 -- Chat lockdown: ChatThrottleLib (v32) re-queues only throttled messages and drops everything
 -- else, including messages refused during an encounter. So a share is queued while
@@ -33,7 +33,7 @@ local Comm = LibStub:GetLibrary("AceComm-3.0")
 -- reports the chat/encounter restriction inactive. A chunk that still fails (didSend == false)
 -- marks the transfer as failed; when the lockdown caused it, it is sent once more afterwards.
 -----------------------------------------
-local PROTOCOL = 1
+local PROTOCOL = 2
 local PREFIX_HEAD, PREFIX_DATA, PREFIX_PROG = "GRA_SH_HEAD", "GRA_SH_DATA", "GRA_SH_PROG"
 local TIMEOUT = 90 -- seconds without progress before a transfer counts as failed
 local PROGRESS_MESSAGES = 20 -- progress messages per transfer
@@ -45,13 +45,17 @@ local PART_ORDER = {"roster", "settings", "rates", "logs"}
 -- from WeakAuras
 local function TableToString(inTable)
 	local serialized = Serializer:Serialize(inTable)
-	local compressed = Compresser:CompressHuffman(serialized)
-	return Encoder:Encode(compressed)
+	local compressed = LibDeflate:CompressDeflate(serialized)
+	return LibDeflate:EncodeForWoWAddonChannel(compressed)
 end
 
 local function StringToTable(inString)
-	local decoded = Encoder:Decode(inString)
-	local decompressed, errorMsg = Compresser:Decompress(decoded)
+	local decoded = LibDeflate:DecodeForWoWAddonChannel(inString)
+	if not decoded then
+		GRA:Debug("Error decoding share data")
+		return nil
+	end
+	local decompressed, errorMsg = LibDeflate:DecompressDeflate(decoded)
 	if not(decompressed) then
 		GRA:Debug("Error decompressing: " .. tostring(errorMsg))
 		return nil

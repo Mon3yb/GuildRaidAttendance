@@ -9,7 +9,7 @@ the original author.
 
 Third-party components keep their own licenses:
   Libs/            Ace3 (AceComm-3.0, AceSerializer-3.0, CallbackHandler-1.0):
-                   Libs/Ace3-LICENSE.txt. LibCompress: GPL v2 (see its files).
+                   Libs/Ace3-LICENSE.txt. LibDeflate: zlib license (see its file).
                    LibStub and ChatThrottleLib: public domain.
                    LibSmoothStatusBar-1.0: MIT (see its file).
                    LibDataBroker-1.1, LibDBIcon-1.0: see their files.
