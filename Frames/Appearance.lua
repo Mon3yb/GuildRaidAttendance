@@ -146,6 +146,7 @@ for _, factor in pairs(indices) do
         ["text"] = scaleFactors[factor],
         ["onClick"] = function()
             GRA:SetScale(factor)
+            GRA:FitMainFrameToScreen()
         end,
     })
 end

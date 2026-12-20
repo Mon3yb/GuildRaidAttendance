@@ -1036,6 +1036,67 @@ function GRA:CreateGrid(frame, width, text, color, highlight, ...)
 	return grid
 end
 
+-- A date cell of the attendance sheet (retail fix-up): one colour texture, no border, no text, marks made
+-- when first shown. A wide sheet has thousands of cells, and with a 9-piece backdrop each the game stopped
+-- drawing the scroll frame. The grid lines are drawn once per column by the sheet (Attendance.lua) and
+-- once per row by the row's border and alt lines. Same methods as the grids of GRA:CreateGrid.
+function GRA:CreateDateCell(row)
+	local grid = CreateFrame("Button", nil, row)
+	grid:SetSize(gra.size.grid_dates, gra.size.height)
+	grid:SetFrameLevel(6)
+	grid.bg = grid:CreateTexture(nil, "BACKGROUND")
+	grid.bg:SetPoint("TOPLEFT", 1, -1)
+	grid.bg:SetPoint("BOTTOMRIGHT", -1, 1)
+
+	function grid:SetBackdropColor(r, g, b, a)
+		grid.bg:SetColorTexture(r, g, b, a or 1)
+		grid.color = {r, g, b, a or 1}
+	end
+	function grid:GetBackdropColor() return unpack(grid.color) end
+	function grid:SetBackdropBorderColor() end
+	function grid:SetText() end -- cells show colours and marks only
+
+	local ATT_COLORS = {
+		IGNORED = {.7, .7, .7, .1}, PRESENT = {0, 1, 0, .2}, PARTIAL = {1, 1, 0, .2},
+		ABSENT = {1, 0, 0, .2}, ONLEAVE = {1, 0, 1, .2},
+	}
+	function grid:SetAttendance(att)
+		local c = att == nil and ATT_COLORS.IGNORED or ATT_COLORS[att] or ATT_COLORS.ONLEAVE
+		grid:SetBackdropColor(c[1], c[2], c[3], c[4])
+		grid.bColor = {c[1], c[2], c[3], c[4]}
+	end
+	grid:SetAttendance(nil)
+
+	function grid:Highlight()
+		grid:SetBackdropColor(grid.bColor[1], grid.bColor[2], grid.bColor[3], .6)
+		row:Highlight()
+	end
+	function grid:Unhighlight()
+		grid:SetBackdropColor(unpack(grid.bColor))
+		row:Unhighlight()
+	end
+
+	local function Mark(key, file, point)
+		if not grid[key] then
+			grid[key] = grid:CreateTexture(nil, "ARTWORK")
+			grid[key]:SetTexture(file)
+			grid[key]:SetAlpha(.7)
+			grid[key]:SetPoint(point)
+		end
+		return grid[key]
+	end
+	function grid:ShowNoteMark(s)
+		if s then Mark("noteMark", [[Interface\AddOns\GuildRaidAttendance\Media\mark]], "TOPRIGHT"):Show()
+		elseif grid.noteMark then grid.noteMark:Hide() end
+	end
+	function grid:ShowSitOutMark(s)
+		if s then Mark("sitOutMark", [[Interface\AddOns\GuildRaidAttendance\Media\sitOut]], "BOTTOMLEFT"):Show()
+		elseif grid.sitOutMark then grid.sitOutMark:Hide() end
+	end
+
+	return grid
+end
+
 -- The sheet keeps its rows in a pool (REVIEW.md M22): a row is refilled with row:SetMain,
 -- row:SetDateGridCount and row:AddAlt instead of being created again. Date grids and alt lines are
 -- created on demand and kept when the row is reused. Scripts are set once; the sheet stores the
@@ -1221,10 +1282,8 @@ function GRA:CreateRow(frame, width, mainName, onDoubleClick)
 	end
 
 	local function NewDateGrid(index, onEnter, onLeave, onDoubleClick)
-		local grid = GRA:CreateGrid(row, gra.size.grid_dates, " ", {.7,.7,.7,.1})
+		local grid = GRA:CreateDateCell(row)
 		grid.index = index
-		grid:SetBackdropBorderColor(0, 0, 0, 1)
-		grid:SetNormalFontObject("GRA_FONT_GRID")
 		grid:SetScript("OnEnter", onEnter)
 		grid:SetScript("OnLeave", onLeave)
 		if onDoubleClick then grid:SetScript("OnDoubleClick", onDoubleClick) end
@@ -1283,6 +1342,10 @@ function GRA:CreateRow(frame, width, mainName, onDoubleClick)
 		alt.primaryRole:SetPoint("LEFT", 9, 0)
 		alt.primaryRole:SetScript("OnEnter", row.Highlight)
 		alt.primaryRole:SetScript("OnLeave", row.Unhighlight)
+		-- the line above the alt's date cells (date cells have no borders of their own)
+		alt.line = row:CreateTexture(nil, "BORDER")
+		alt.line:SetColorTexture(0, 0, 0, 1)
+		alt.line:SetHeight(1)
 		return alt
 	end
 
@@ -1335,6 +1398,14 @@ function GRA:CreateRow(frame, width, mainName, onDoubleClick)
 		for i = #row.dateGrids + 1, #alt.allDateGrids do
 			alt.allDateGrids[i]:Hide()
 		end
+		alt.line:ClearAllPoints()
+		if alt.dateGrids[1] then
+			alt.line:SetPoint("TOPLEFT", alt.dateGrids[1], "TOPLEFT")
+			alt.line:SetPoint("TOPRIGHT", alt.dateGrids[#alt.dateGrids], "TOPRIGHT")
+			alt.line:Show()
+		else
+			alt.line:Hide()
+		end
 	end
 
 	-- remove all alt lines (the row is reused for another member)
@@ -1342,6 +1413,7 @@ function GRA:CreateRow(frame, width, mainName, onDoubleClick)
 		if row.alts then
 			for _, alt in pairs(row.alts) do
 				alt.nameGrid:Hide()
+				alt.line:Hide()
 				for _, g in ipairs(alt.allDateGrids) do
 					g:Hide()
 				end
@@ -1774,8 +1846,10 @@ end
 -- resize grip (retail fix-up)
 -----------------------------------------
 -- A grip in the bottom-right corner of f. getBounds() returns minWidth, minHeight and, to lock the
--- width, maxWidth. onResized(width, height) runs when the drag ends, onReset() on a right-click.
-function GRA:CreateResizeGrip(f, getBounds, onResized, onReset)
+-- width, maxWidth. onSizing(width, height) runs during the drag (at most every 0.1 s, when the size
+-- changed), onResized(width, height) when it ends, onReset() on a right-click. f.isSizing is true
+-- during the drag.
+function GRA:CreateResizeGrip(f, getBounds, onResized, onReset, onSizing)
 	f:SetResizable(true)
 
 	local grip = CreateFrame("Button", nil, f)
@@ -1793,6 +1867,8 @@ function GRA:CreateResizeGrip(f, getBounds, onResized, onReset)
 	local function Stop(self)
 		if not grip.sizing then return end
 		grip.sizing = false
+		f.isSizing = false
+		grip:SetScript("OnUpdate", nil)
 		f:StopMovingOrSizing()
 		LPP:PixelPerfectPoint(f)
 		onResized(GRA:Round(f:GetWidth()), GRA:Round(f:GetHeight()))
@@ -1808,7 +1884,21 @@ function GRA:CreateResizeGrip(f, getBounds, onResized, onReset)
 		maxW = math.max(math.min(maxW or screenW, screenW), minW)
 		f:SetResizeBounds(minW, minH, maxW, math.max(screenH, minH))
 		grip.sizing = true
+		f.isSizing = true
 		f:StartSizing("BOTTOMRIGHT")
+		if onSizing then
+			local elapsed, lastW, lastH = 0, f:GetWidth(), f:GetHeight()
+			grip:SetScript("OnUpdate", function(_, e)
+				elapsed = elapsed + e
+				if elapsed < .1 then return end
+				elapsed = 0
+				local w, h = f:GetWidth(), f:GetHeight()
+				if w ~= lastW or h ~= lastH then
+					lastW, lastH = w, h
+					onSizing(w, h)
+				end
+			end)
+		end
 	end)
 	grip:SetScript("OnMouseUp", Stop)
 	grip:SetScript("OnHide", Stop)

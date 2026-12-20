@@ -83,10 +83,10 @@ local function SetRowPoints()
 	for i = 1, #loaded do
 		loaded[i]:ClearAllPoints()
 		if last then
-			loaded[i]:SetPoint("TOP", last, "BOTTOM", 0, 1)
+			loaded[i]:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, 1)
 			height = height + loaded[i]:GetHeight() - 1
 		else
-			loaded[i]:SetPoint("TOP")
+			loaded[i]:SetPoint("TOPLEFT")
 			height = loaded[i]:GetHeight()
 		end
 		last = loaded[i]
@@ -619,12 +619,40 @@ local function CreateDateHeader()
 	FillHeader()
 end
 
+-- the vertical lines between the date cells: one texture per column for all rows (the cells have no
+-- borders, see GRA:CreateDateCell). They lie on the scroll content, under the rows.
+local columnLines = {}
+local function UpdateColumnLines()
+	local content = attendanceFrame.scrollFrame.content
+	local n = GRA_Variables["minimalMode"] and 0 or #dateGrids
+	local x = gra.size.grid_name - 1
+	for _, key in ipairs({"AR_30", "AR_60", "AR_90", "AR_Season", "AR_Lifetime", "Sit_Out"}) do
+		if GRA_Variables["columns"][key] then x = x + gra.size.grid_others - 1 end
+	end
+	local count = n > 0 and n + 1 or 0
+	for i = 1, count do
+		local line = columnLines[i]
+		if not line then
+			line = content:CreateTexture(nil, "BACKGROUND")
+			line:SetColorTexture(0, 0, 0, 1)
+			line:SetWidth(1)
+			columnLines[i] = line
+		end
+		local lx = x + (i - 1) * (gra.size.grid_dates - 1)
+		line:ClearAllPoints()
+		line:SetPoint("TOPLEFT", content, "TOPLEFT", lx, 0)
+		line:SetPoint("BOTTOMLEFT", content, "BOTTOMLEFT", lx, 0)
+		line:Show()
+	end
+	for i = count + 1, #columnLines do columnLines[i]:Hide() end
+end
+
 local sheetFixedWidth
 function GRA:SetColumns()
 	if GRA:Getn(_G[GRA_R_Roster]) == 0 then return end
 	
-	-- set point left, align left
-	LPP:PixelPerfectPoint(gra.mainFrame)
+	-- set point left, align left (not while the corner is dragged: it would move the window)
+	if not gra.mainFrame.isSizing then LPP:PixelPerfectPoint(gra.mainFrame) end
 	-- re-set mainFrame width
 	-- local width = GRA:Round(dateGrids[#dateGrids]:GetRight() - nameText:GetLeft() + 16)
 	-- local width2 = 75+(45*3)-3+16+(#dateGrids*30)-#dateGrids
@@ -699,10 +727,11 @@ function GRA:SetColumns()
 	if dateGrids[1] then
 		dateGrids[1]:SetPoint("BOTTOMLEFT", lastColumn, "BOTTOMRIGHT", -1, 0)
 	end
+	UpdateColumnLines()
 	-- the width without the date columns, to turn a dragged width into a column count
 	sheetFixedWidth = newWidth - #dateGrids * (gra.size.grid_dates - 1)
 	-- set width
-	if attendanceFrame:IsVisible() then gra.mainFrame:SetWidth(newWidth) end
+	if attendanceFrame:IsVisible() and not gra.mainFrame.isSizing then gra.mainFrame:SetWidth(newWidth) end
 end
 
 -----------------------------------------
@@ -1566,7 +1595,7 @@ function GRA:ShowAttendanceSheet()
 	end
 
 	-- schedule changed (mainFrame's width changed) may cause frame not pixel perfect, fix it!
-	LPP:PixelPerfectPoint(gra.mainFrame)
+	if not gra.mainFrame.isSizing then LPP:PixelPerfectPoint(gra.mainFrame) end
 end
 
 local function EnableMiniMode(f)
@@ -1714,6 +1743,10 @@ end
 -- The sheet's width comes from its columns: a dragged width becomes a number of date columns
 -- (at least 4), and the window then snaps to fit them. Minimal mode has no dates: width locked.
 local MIN_COLUMNS = 4
+-- date columns that fit a window width (rounded to the nearest whole column)
+local function ColumnsForWidth(width)
+	return math.max(math.floor((width - sheetFixedWidth) / (gra.size.grid_dates - 1) + .5), MIN_COLUMNS)
+end
 gra.resizeViews["attendance"] = {
 	frame = attendanceFrame,
 	minWidth = function()
@@ -1723,9 +1756,18 @@ gra.resizeViews["attendance"] = {
 	maxWidth = function()
 		if GRA_Variables["minimalMode"] or not sheetFixedWidth then return gra.mainFrame:GetWidth() end
 	end,
+	-- while dragging: the columns follow the width (the window snaps to them when let go)
+	onSizing = function(width)
+		if GRA_Variables["minimalMode"] or not sheetFixedWidth then return end
+		local columns = ColumnsForWidth(width)
+		if columns ~= GetVisibleColumns() then
+			GRA:SetFrameSize("sheetColumns", columns ~= DefaultColumns() and columns or nil)
+			GRA:ShowAttendanceSheet()
+		end
+	end,
 	onResized = function(width)
 		if not GRA_Variables["minimalMode"] and sheetFixedWidth then
-			local columns = math.max(math.floor((width - sheetFixedWidth) / (gra.size.grid_dates - 1) + .5), MIN_COLUMNS)
+			local columns = ColumnsForWidth(width)
 			GRA:SetFrameSize("sheetColumns", columns ~= DefaultColumns() and columns or nil)
 		end
 		GRA:ShowAttendanceSheet()

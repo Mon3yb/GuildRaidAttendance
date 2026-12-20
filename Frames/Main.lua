@@ -235,7 +235,20 @@ end, function(width, height)
 	GRA:SetFrameSize("height", height > gra.size.mainFrame[2] and height or nil)
 	local v = VisibleView()
 	if v then v.onResized(width) end
-end, GRA.ResetFrameSize)
+end, GRA.ResetFrameSize, function(width)
+	local v = VisibleView()
+	if v and v.onSizing then v.onSizing(width) end
+end)
+
+-- after a scale change: a window that no longer fits the screen gets its default size, centred
+function GRA:FitMainFrameToScreen()
+	local f = gra.mainFrame
+	local ratio = UIParent:GetEffectiveScale() / f:GetEffectiveScale()
+	if f:GetWidth() <= UIParent:GetWidth() * ratio and f:GetHeight() <= UIParent:GetHeight() * ratio then return end
+	GRA:ResetFrameSize()
+	f:ClearAllPoints()
+	f:SetPoint("CENTER")
+end
 
 -----------------------------------------
 -- script
