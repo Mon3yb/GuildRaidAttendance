@@ -81,6 +81,10 @@ Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later
   gold) and a gold line where a month starts show where you are; today's date is green. The date box jumps to a
   date, and **This week** (or right-click on the date box) goes back. Days with a raid log that are not raid days
   now get a column too. The season start no longer decides the first column. Costs about one row of height.
+- Unreleased: all text uses one of the **game's own fonts**, picked from a dropdown on the Appearance page (UI,
+  chat, numbers, quest, Morpheus, system font objects, so every client language gets its glyphs), with a font
+  size dropdown (-2 to +3). Changes apply at once. The bundled Calibri and SWF!T pixel fonts and the
+  "Use Game Font" option are gone (download about 0.9 MB smaller).
 
 ## Testing
 Mock-client load test (`harness/` in the project files folder): loads every file in TOC order

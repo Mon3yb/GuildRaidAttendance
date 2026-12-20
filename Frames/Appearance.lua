@@ -31,11 +31,51 @@ fontSection:SetText("|cff80FF00"..L["Font"].."|r")
 fontSection:SetPoint("TOPLEFT", 5, -5)
 GRA:CreateSeparator(appearanceFrame, fontSection)
 
--- CheckButton: use game font
-local fontCB = GRA:CreateCheckButton(appearanceFrame, L["Use Game Font"], nil, function(checked)
-	GRA_A_Variables["useGameFont"] = checked
-end, "GRA_FONT_SMALL")
-fontCB:SetPoint("TOPLEFT", fontSection, 0, -20)
+-- DropDown: one of the game's fonts
+local fontDropDown = GRA:CreateDropDownMenu(appearanceFrame, appearanceFrame:GetWidth()-10)
+fontDropDown:SetPoint("TOPLEFT", fontSection, "BOTTOMLEFT", 0, -10)
+
+local function FontLabel(key)
+    for _, f in ipairs(gra.gameFonts) do
+        if f.key == key then return L[f.label] end
+    end
+    return L[gra.gameFonts[1].label]
+end
+
+local fontItems = {}
+for _, f in ipairs(gra.gameFonts) do
+    if _G[f.key] then -- skip a font object a client does not have
+        table.insert(fontItems, {
+            ["text"] = L[f.label],
+            ["onClick"] = function()
+                GRA_A_Variables["font"] = f.key
+                GRA:UpdateFont()
+            end,
+        })
+    end
+end
+fontDropDown:SetItems(fontItems)
+
+-- DropDown: font size, as an offset from the default size
+local fontSizeDropDown = GRA:CreateDropDownMenu(appearanceFrame, appearanceFrame:GetWidth()-10)
+fontSizeDropDown:SetPoint("TOPLEFT", fontDropDown, "BOTTOMLEFT", 0, -5)
+
+local function FontSizeLabel(offset)
+    if offset == 0 then return L["Font Size"] .. ": " .. L["Default"] end
+    return L["Font Size"] .. ": " .. (offset > 0 and "+" or "") .. offset
+end
+
+local fontSizeItems = {}
+for offset = -2, 3 do
+    table.insert(fontSizeItems, {
+        ["text"] = FontSizeLabel(offset),
+        ["onClick"] = function()
+            GRA_A_Variables["fontSizeOffset"] = offset
+            GRA:UpdateFont()
+        end,
+    })
+end
+fontSizeDropDown:SetItems(fontSizeItems)
 
 -- (retail fix-up) the unfinished "Frame Size" option of the original is hidden; use Frame Scale
 
@@ -79,7 +119,7 @@ end
 
 local scaleSection = appearanceFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
 scaleSection:SetText("|cff80FF00"..L["Frame Scale"].."|r")
-scaleSection:SetPoint("TOPLEFT", 5, -75)
+scaleSection:SetPoint("TOPLEFT", 5, -85)
 GRA:CreateSeparator(appearanceFrame, scaleSection)
 
 local scaleDropDown = GRA:CreateDropDownMenu(appearanceFrame, appearanceFrame:GetWidth()-10)
@@ -118,7 +158,8 @@ scaleDropDown:SetItems(items)
 -- OnShow/Hide
 -----------------------------------------
 appearanceFrame:SetScript("OnShow", function()
-    fontCB:SetChecked(GRA_A_Variables["useGameFont"])
+    fontDropDown:SetSelected(FontLabel(GRA_A_Variables["font"]))
+    fontSizeDropDown:SetSelected(FontSizeLabel(GRA_A_Variables["fontSizeOffset"]))
     scaleDropDown:SetSelected(scaleFactors[GRA_A_Variables["scaleFactor"]])
 end)
 

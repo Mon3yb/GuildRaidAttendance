@@ -291,7 +291,8 @@ L["Anchor"] = "锚点"
 -- appearance
 -------------------------------------------------------
 L["Font"] = "字体"
-L["Use Game Font"] = "使用游戏字体"
+L["Font Size"] = "字体大小"
+L["Default"] = "默认"
 L["Frame Size"] = "窗口大小"
 L["Frame Scale"] = "窗口缩放"
 L["(Pixel Perfect)"] = "（像素精确）"
