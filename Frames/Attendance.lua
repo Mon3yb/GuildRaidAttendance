@@ -519,9 +519,14 @@ local dateGrids, headerGridsFree = {}, {}
 local allDates, allWeeks, viewOffset = {}, {}, 0
 local builtWeek, builtDay -- the lockout week and the day allDates and the header were made for
 
--- how many date columns the sheet shows (they fit the window): 1 day 16w, 2 days 8w, 3 days 5w, 4 days 4w, 5-7 days 3w
-local function GetVisibleColumns()
+-- how many date columns the sheet shows by default: 1 day 16w, 2 days 8w, 3 days 5w, 4 days 4w, 5-7 days 3w
+local function DefaultColumns()
 	return GetSheetWeeks() * #_G[GRA_R_Config]["raidInfo"]["days"]
+end
+
+-- the columns shown: the default, or as many as fit the width the user dragged the window to
+local function GetVisibleColumns()
+	return GRA:GetFrameSize("sheetColumns") or DefaultColumns()
 end
 
 local function MaxOffset()
@@ -546,7 +551,8 @@ local function BuildDates()
 	local thisWeek = GRA:GetLockoutsResetDate()
 	local last = GRA:NextDate(thisWeek, 6)
 	-- at least as many weeks as the sheet shows, even without older raid logs
-	local first = GRA:NextDate(thisWeek, -7 * (GetSheetWeeks() - 1))
+	local weeks = math.max(GetSheetWeeks(), math.ceil(GetVisibleColumns() / math.max(#_G[GRA_R_Config]["raidInfo"]["days"], 1)))
+	local first = GRA:NextDate(thisWeek, -7 * (weeks - 1))
 	for d in pairs(_G[GRA_R_RaidLogs]) do
 		if type(d) == "string" and #d == 8 and d < first then first = d end
 	end
@@ -613,6 +619,7 @@ local function CreateDateHeader()
 	FillHeader()
 end
 
+local sheetFixedWidth
 function GRA:SetColumns()
 	if GRA:Getn(_G[GRA_R_Roster]) == 0 then return end
 	
@@ -692,6 +699,8 @@ function GRA:SetColumns()
 	if dateGrids[1] then
 		dateGrids[1]:SetPoint("BOTTOMLEFT", lastColumn, "BOTTOMRIGHT", -1, 0)
 	end
+	-- the width without the date columns, to turn a dragged width into a column count
+	sheetFixedWidth = newWidth - #dateGrids * (gra.size.grid_dates - 1)
 	-- set width
 	if attendanceFrame:IsVisible() then gra.mainFrame:SetWidth(newWidth) end
 end
@@ -1698,3 +1707,33 @@ function attendanceFrame:Resize()
 	thisWeekBtn:SetSize(gra.size.button_refresh[1] + 10, gra.size.button_refresh[2])
 	datePicker:Resize(gra.size.button_datePicker_outter[1], gra.size.button_datePicker_outter[2], gra.size.button_datePicker_inner[1], gra.size.button_datePicker_inner[2])
 end
+
+-----------------------------------------
+-- window size (retail fix-up)
+-----------------------------------------
+-- The sheet's width comes from its columns: a dragged width becomes a number of date columns
+-- (at least 4), and the window then snaps to fit them. Minimal mode has no dates: width locked.
+local MIN_COLUMNS = 4
+gra.resizeViews["attendance"] = {
+	frame = attendanceFrame,
+	minWidth = function()
+		if GRA_Variables["minimalMode"] or not sheetFixedWidth then return gra.mainFrame:GetWidth() end
+		return sheetFixedWidth + MIN_COLUMNS * (gra.size.grid_dates - 1)
+	end,
+	maxWidth = function()
+		if GRA_Variables["minimalMode"] or not sheetFixedWidth then return gra.mainFrame:GetWidth() end
+	end,
+	onResized = function(width)
+		if not GRA_Variables["minimalMode"] and sheetFixedWidth then
+			local columns = math.max(math.floor((width - sheetFixedWidth) / (gra.size.grid_dates - 1) + .5), MIN_COLUMNS)
+			GRA:SetFrameSize("sheetColumns", columns ~= DefaultColumns() and columns or nil)
+		end
+		GRA:ShowAttendanceSheet()
+	end,
+	onReset = function() GRA:ShowAttendanceSheet() end,
+}
+
+-- a taller or shorter window (dragged in another view too) needs new month lines
+attendanceFrame:HookScript("OnSizeChanged", function()
+	if #dateGrids > 0 then UpdateMonthBand() end
+end)

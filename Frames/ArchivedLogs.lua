@@ -463,7 +463,7 @@ end
 local init, updateRequired = false, nil
 archivedLogsFrame:SetScript("OnShow", function()
 	LPP:PixelPerfectPoint(gra.mainFrame)
-	gra.mainFrame:SetWidth(gra.size.archivedLogsFrame[1])
+	gra.mainFrame:SetWidth(GRA:GetFrameSize("archivedLogs") or gra.size.archivedLogsFrame[1])
 
 	-- TODO: move it!
 	local items = {}
@@ -518,3 +518,13 @@ end)
 -- 		end
 -- 	end
 -- end)
+
+-- window size (retail fix-up): the view stretches with the main window
+gra.resizeViews["archivedLogs"] = {
+	frame = archivedLogsFrame,
+	minWidth = function() return gra.size.archivedLogsFrame[1] end,
+	onResized = function(width)
+		GRA:SetFrameSize("archivedLogs", width > gra.size.archivedLogsFrame[1] and width or nil)
+	end,
+	onReset = function() gra.mainFrame:SetWidth(gra.size.archivedLogsFrame[1]) end,
+}

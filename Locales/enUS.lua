@@ -167,7 +167,7 @@ select(2, ...).L = setmetatable({
 		<p>|cFF00CCFF/gra exportlocale|r: view localized strings.</p>
 		<p>|cFF00CCFF/gra minimap|r: show/hide GRA minimap icon.</p>
 		<p>|cFF00CCFF/gra resetposition|r: reset the position of GRA main frame to center.</p>
-		<p>|cFF00CCFF/gra resetscale|r: reset the scale of GRA frames to their defaults.</p>
+		<p>|cFF00CCFF/gra resetscale|r: reset the scale and size of GRA windows to their defaults.</p>
 	]],
 	["r82-release"] = [[
 		<h1>Finally, GRA comes out just before Uldir!</h1>

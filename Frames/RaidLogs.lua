@@ -553,7 +553,7 @@ end
 local init, updateRequired, listDirty = false, nil, false
 raidLogsFrame:SetScript("OnShow", function()
 	LPP:PixelPerfectPoint(gra.mainFrame)
-	gra.mainFrame:SetWidth(gra.size.raidLogsFrame[1])
+	gra.mainFrame:SetWidth(GRA:GetFrameSize("raidLogs") or gra.size.raidLogsFrame[1])
 
 	if listDirty then
 		init = true
@@ -746,3 +746,13 @@ function raidLogsFrame:Resize()
 	-- detailsFrame:SetPoint("BOTTOMRIGHT", 0, gra.size.raidLogsFrame_list[2])
 	-- detailsFrame.scrollFrame:SetScrollStep(gra.size.height+5)
 end
+
+-- window size (retail fix-up): the view stretches with the main window
+gra.resizeViews["raidLogs"] = {
+	frame = raidLogsFrame,
+	minWidth = function() return gra.size.raidLogsFrame[1] end,
+	onResized = function(width)
+		GRA:SetFrameSize("raidLogs", width > gra.size.raidLogsFrame[1] and width or nil)
+	end,
+	onReset = function() gra.mainFrame:SetWidth(gra.size.raidLogsFrame[1]) end,
+}

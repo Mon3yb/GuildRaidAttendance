@@ -39,6 +39,10 @@ function GRA:CreateFrame(title, name, parent, width, height)
 	GRA:StylizeFrame(f, nil, nil, {32, -11, -11, 11})
 	f:EnableMouse(true)
 	f:SetSize(width, height)
+	-- side panels of the main window keep its height when it is resized
+	if parent and parent == gra.mainFrame then
+		parent:HookScript("OnSizeChanged", function(_, _, h) f:SetHeight(h) end)
+	end
 
 	f.header = CreateFrame("Frame", nil, f, "BackdropTemplate")
 	f.header:EnableMouse(true)
@@ -1757,4 +1761,50 @@ function GRA:ShowNotificationString(parent, text, point, relativeTo, relativePoi
 	parent.notificationString:SetText(text)
 	parent.notificationString:SetPoint(point, relativeTo, relativePoint, x, y)
 	parent.notificationString.animationGroup:Play()
+end
+-----------------------------------------
+-- resize grip (retail fix-up)
+-----------------------------------------
+-- A grip in the bottom-right corner of f. getBounds() returns minWidth, minHeight and, to lock the
+-- width, maxWidth. onResized(width, height) runs when the drag ends, onReset() on a right-click.
+function GRA:CreateResizeGrip(f, getBounds, onResized, onReset)
+	f:SetResizable(true)
+
+	local grip = CreateFrame("Button", nil, f)
+	f.resizeGrip = grip
+	grip:SetSize(12, 12)
+	grip:SetPoint("BOTTOMRIGHT", -1, 1)
+	grip:SetFrameLevel(f:GetFrameLevel() + 20)
+	grip:SetNormalTexture([[Interface\ChatFrame\UI-ChatIM-SizeGrabber-Up]])
+	grip:SetPushedTexture([[Interface\ChatFrame\UI-ChatIM-SizeGrabber-Down]])
+	grip:SetHighlightTexture([[Interface\ChatFrame\UI-ChatIM-SizeGrabber-Highlight]])
+	grip:RegisterForClicks("RightButtonUp")
+	SetTooltip(grip, "ANCHOR_RIGHT", 0, 0, L["Window Size"], L["Drag to resize the window."],
+		"|cffFFD100" .. L["Right-Click: "] .. "|cffFFFFFF" .. L["Reset the size."])
+
+	local function Stop(self)
+		if not grip.sizing then return end
+		grip.sizing = false
+		f:StopMovingOrSizing()
+		LPP:PixelPerfectPoint(f)
+		onResized(GRA:Round(f:GetWidth()), GRA:Round(f:GetHeight()))
+	end
+
+	grip:SetScript("OnMouseDown", function(self, button)
+		if button ~= "LeftButton" then return end
+		local minW, minH, maxW = getBounds()
+		-- the screen in the frame's own units, so the bounds follow the frame scale
+		local ratio = UIParent:GetEffectiveScale() / f:GetEffectiveScale()
+		local screenW, screenH = UIParent:GetWidth() * ratio, UIParent:GetHeight() * ratio
+		minW, minH = math.min(minW, screenW), math.min(minH, screenH)
+		maxW = math.max(math.min(maxW or screenW, screenW), minW)
+		f:SetResizeBounds(minW, minH, maxW, math.max(screenH, minH))
+		grip.sizing = true
+		f:StartSizing("BOTTOMRIGHT")
+	end)
+	grip:SetScript("OnMouseUp", Stop)
+	grip:SetScript("OnHide", Stop)
+	grip:SetScript("OnClick", function() onReset() end)
+
+	return grip
 end

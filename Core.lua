@@ -276,6 +276,9 @@ function frame:ADDON_LOADED(arg1)
 		if type(GRA_A_Variables["font"]) ~= "string" then GRA_A_Variables["font"] = gra.DEFAULT_FONT end
 		if type(GRA_A_Variables["fontSizeOffset"]) ~= "number" then GRA_A_Variables["fontSizeOffset"] = 0 end
 
+		-- window size, set by dragging the corner of the main window (Frames/Main.lua)
+		if type(GRA_A_Variables["frameSize"]) ~= "table" then GRA_A_Variables["frameSize"] = {} end
+
 		-- scale
 		if type(GRA_A_Variables["scaleFactor"]) ~= "number" then GRA_A_Variables["scaleFactor"] = 1 end
 		GRA:SetScale(GRA_A_Variables["scaleFactor"])
@@ -395,6 +398,7 @@ function SlashCmdList.GUILDRAIDATTENDANCE(msg, editbox)
 		gra.mainFrame:Show()
 	elseif command == "resetscale" then
 		GRA_A_Variables["scaleFactor"] = 1
+		GRA_A_Variables["frameSize"] = {}
 		GRA:SetScale(1)
 		gra.mainFrame:Hide()
 		gra.mainFrame:ClearAllPoints()

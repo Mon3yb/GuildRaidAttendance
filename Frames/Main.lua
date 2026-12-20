@@ -190,6 +190,54 @@ GRA:RegisterEvent("GRA_PERMISSION", "MainFrame_CheckPermissions", function(isAdm
 end)
 
 -----------------------------------------
+-- window size (retail fix-up)
+-----------------------------------------
+-- GRA_A_Variables["frameSize"]: height (shared by all views), raidLogs and archivedLogs (widths),
+-- sheetColumns (date columns of the attendance sheet, which sets its own width from them); nil = default.
+-- A view registers gra.resizeViews[key] = {frame, minWidth(), maxWidth() (optional, nil = screen),
+-- onResized(width), onReset()}.
+-- A view that is not registered (calendar) keeps its width.
+gra.resizeViews = {}
+
+function GRA:GetFrameSize(key)
+	return GRA_A_Variables["frameSize"] and GRA_A_Variables["frameSize"][key]
+end
+
+function GRA:SetFrameSize(key, value)
+	if type(GRA_A_Variables["frameSize"]) ~= "table" then GRA_A_Variables["frameSize"] = {} end
+	GRA_A_Variables["frameSize"][key] = value
+end
+
+local function VisibleView()
+	for _, v in pairs(gra.resizeViews) do
+		if v.frame:IsShown() then return v end
+	end
+end
+
+local function ApplyHeight()
+	gra.mainFrame:SetHeight(GRA:GetFrameSize("height") or gra.size.mainFrame[2])
+end
+
+function GRA:ResetFrameSize()
+	GRA_A_Variables["frameSize"] = {}
+	ApplyHeight()
+	for _, v in pairs(gra.resizeViews) do
+		if v.frame:IsShown() then v.onReset() end
+	end
+end
+
+GRA:CreateResizeGrip(gra.mainFrame, function()
+	local v = VisibleView()
+	local w = gra.mainFrame:GetWidth()
+	if v then return v.minWidth(), gra.size.mainFrame[2], v.maxWidth and v.maxWidth() end
+	return w, gra.size.mainFrame[2], w
+end, function(width, height)
+	GRA:SetFrameSize("height", height > gra.size.mainFrame[2] and height or nil)
+	local v = VisibleView()
+	if v then v.onResized(width) end
+end, GRA.ResetFrameSize)
+
+-----------------------------------------
 -- script
 -----------------------------------------
 local function EnableMiniMode(f)
@@ -211,6 +259,7 @@ end)
 
 gra.mainFrame:SetScript("OnShow", function(self)
 	GRA:UpdateFont()
+	ApplyHeight()
 	EnableMiniMode(GRA_Variables["minimalMode"])
 	LPP:PixelPerfectPoint(gra.mainFrame)
 
