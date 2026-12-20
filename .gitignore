@@ -1,3 +1,15 @@
 .vscode
 
-#external libraries
+# packager output and the cached release.sh (tools/test-install.sh)
+.release/
+tools/.cache/
+
+# external libraries: fetched by the BigWigs packager (see .pkgmeta externals)
+Libs/LibStub/
+Libs/CallbackHandler-1.0/
+Libs/AceComm-3.0/
+Libs/AceSerializer-3.0/
+Libs/LibDataBroker-1.1/
+Libs/LibDBIcon-1.0/
+Libs/LibSmoothStatusBar-1.0/
+Libs/LibDeflate/

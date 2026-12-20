@@ -168,8 +168,6 @@ select(2, ...).L = setmetatable({
 		<p>|cFF00CCFF/gra minimap|r: show/hide GRA minimap icon.</p>
 		<p>|cFF00CCFF/gra resetposition|r: reset the position of GRA main frame to center.</p>
 		<p>|cFF00CCFF/gra resetscale|r: reset the scale of GRA frames to their defaults.</p>
-		<p>|cFF00CCFF/gra testlogs|r: create fake raid logs on your raid days of the last weeks, for UI tests. |cFF00CCFF/gra testlogs clear|r removes only those.</p>
-		<p>|cFF00CCFF/gra testadmin|r: turn test admin mode on/off for this character (admin rights without a #GRA: line in the guild info).</p>
 	]],
 	["r82-release"] = [[
 		<h1>Finally, GRA comes out just before Uldir!</h1>

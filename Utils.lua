@@ -1063,6 +1063,7 @@ function GRA:CalcAtendanceRateAndLoots(from, to, progressBar, saveToSV)
 	return playerAtts, playerLoots, dates
 end
 
+--@debug@
 -----------------------------------------
 -- Fake raid logs for UI tests (retail fix-up)
 -- /gra testlogs        creates logs on the configured raid days of the last weeks for the current roster
@@ -1190,6 +1191,7 @@ function GRA:RefreshAfterTestLogs()
 	if GRA.ReloadRaidLogsList then GRA:ReloadRaidLogsList() end
 	if GRA.RecalcAttendanceRates then GRA:RecalcAttendanceRates() end
 end
+--@end-debug@
 
 ------------------------------------------------
 -- guild check (retail fix-up, H5)

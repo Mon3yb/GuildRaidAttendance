@@ -1,12 +1,17 @@
 # Packages the addon with the BigWigs packager.
-# - Push a tag (e.g. r97-retail.16): builds the zip and attaches it to a GitHub release of that tag.
-# - Run manually (Actions > Package > Run workflow): dry run, the zip is kept as a workflow artifact.
+# - Push a tag (e.g. 1.0.2): builds the zip, attaches it to a GitHub release of that tag and
+#   uploads it to CurseForge (project from ## X-Curse-Project-ID in the TOC, token from the
+#   repository secret CF_API_KEY; without the secret the CurseForge step is skipped).
+# - Push to main, a pull request, or a manual run (Actions > Package > Run workflow): dry run,
+#   no uploads, the zip is kept as a workflow artifact. This catches TOC, .pkgmeta and
+#   externals mistakes before a tag publishes them.
 name: Package
 
 on:
   push:
-    tags:
-      - '**'
+    branches: [main]
+    tags: ['**']
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -17,25 +22,23 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
-      # CurseForge upload: repository secret CF_API_KEY (token from https://authors.curseforge.com/account/api-tokens),
-      # project chosen by ## X-Curse-Project-ID in the TOC. Unset secret = the packager skips CurseForge.
       CF_API_KEY: ${{ secrets.CF_API_KEY }}
       # Add WAGO_API_TOKEN / WOWI_API_TOKEN the same way to upload there too.
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Package
         uses: BigWigsMods/packager@v2
         with:
-          # -d: dry run (no uploads) when started by hand
-          args: ${{ github.event_name == 'workflow_dispatch' && '-d' || '' }}
+          # -d: dry run (no uploads) for everything but a tag
+          args: ${{ github.ref_type == 'tag' && '' || '-d' }}
 
       - name: Keep the zip as an artifact (dry run)
-        if: github.event_name == 'workflow_dispatch'
-        uses: actions/upload-artifact@v4
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v7
         with:
           name: GuildRaidAttendance-package
           path: .release/*.zip

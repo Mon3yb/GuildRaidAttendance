@@ -387,6 +387,7 @@ function frame:ADDON_LOADED(arg1)
 		end
 
 		gra.version = C_AddOns.GetAddOnMetadata(addonName, "Version")
+		if not gra.version or gra.version:find("^@") then gra.version = "dev" end -- unpackaged checkout: @project-version@ is set by the packager
 
 		GRA:UpdateFont()
 	end
@@ -451,6 +452,7 @@ function SlashCmdList.GUILDRAIDATTENDANCE(msg, editbox)
 		gra.mainFrame:ClearAllPoints()
 		gra.mainFrame:SetPoint("CENTER")
 		gra.mainFrame:Show()
+	--@debug@
 	elseif command == "testadmin" then
 		GRA_Variables["testAdmin"] = not GRA_Variables["testAdmin"]
 		if GRA_Variables["testAdmin"] then
@@ -469,6 +471,7 @@ function SlashCmdList.GUILDRAIDATTENDANCE(msg, editbox)
 		end
 	elseif command == "testlogs" then
 		if rest == "clear" then GRA:ClearTestLogs() else GRA:GenerateTestLogs() end
+	--@end-debug@
 	elseif command == "resetsize" then
 		-- TODO: 
 	else

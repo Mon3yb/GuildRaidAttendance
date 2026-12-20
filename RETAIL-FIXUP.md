@@ -68,6 +68,12 @@ Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later
   TOC metadata and the Help > Credits page updated; website and issue links point to this repository.
 - 1.0.0: new version numbering, replacing the `r97-retail.N` scheme (1.0.0 is r97-retail.15 renumbered).
   Releases are built by the GitHub Actions packager workflow from pushed tags.
+- 1.0.1: first release uploaded to CurseForge (project 1888890) by the packager workflow.
+- Next: libraries are packager externals instead of copies in git; LibCompress (unmaintained, no
+  public repository) replaced by LibDeflate, share protocol 2 (members on 1.0.1 or older get an
+  update notice and must update); the TOC version comes from the tag (`@project-version@`);
+  `/gra testlogs` and `/gra testadmin` are stripped from builds (`--@debug@`); only files the
+  addon needs are packaged; `tools/test-install.sh` builds and installs a test copy.
 
 ## Testing
 Mock-client load test (`harness/` in the project files folder): loads every file in TOC order

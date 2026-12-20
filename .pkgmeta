@@ -1,11 +1,40 @@
 package-as: GuildRaidAttendance
 enable-nolib-creation: no
 
-# Not part of the addon package (the packager already skips .git*, .pkgmeta and .github).
+# Libraries are not in git: the packager checks them out at build time
+# (tools/test-install.sh does the same for local test builds).
+# LibGuildNotes.lua and LibPixelPerfect.lua in Libs/ are modified for this
+# addon and stay in the repository.
+externals:
+    Libs/LibStub: https://repos.curseforge.com/wow/libstub/trunk
+    Libs/CallbackHandler-1.0: https://repos.curseforge.com/wow/callbackhandler/trunk/CallbackHandler-1.0
+    Libs/AceComm-3.0: https://repos.curseforge.com/wow/ace3/trunk/AceComm-3.0
+    Libs/AceSerializer-3.0: https://repos.curseforge.com/wow/ace3/trunk/AceSerializer-3.0
+    Libs/LibDataBroker-1.1: https://repos.curseforge.com/wow/libdatabroker-1-1
+    Libs/LibDBIcon-1.0: https://repos.curseforge.com/wow/libdbicon-1-0/trunk/LibDBIcon-1.0
+    Libs/LibSmoothStatusBar-1.0: https://repos.curseforge.com/wow/libsmoothstatusbar-1-0
+    Libs/LibDeflate: https://github.com/SafeteeWoW/LibDeflate
+
+# Only what the addon needs in game is packaged. Everything for developers
+# stays out (the packager already skips .git*, .pkgmeta, .github and .release).
 ignore:
+    - README.md
+    - RETAIL-FIXUP.md
     - REVIEW.md
     - TESTING.md
+    - DataStructure.txt
+    - ChangeLog
+    - CLAUDE.md
     - .todo
+    - tools
+    # tests, docs and readmes inside the externals
+    - Libs/LibStub/tests
+    - Libs/LibDeflate/docs
+    - Libs/LibDeflate/examples
+    - Libs/LibDeflate/README.md
+    - Libs/LibDeflate/CONTRIBUTING.md
+    - Libs/LibDeflate/changelog.md
+    - Libs/LibDataBroker-1.1/README.textile
     # help pages that are no longer listed in Help
     - Media/Help/loot_distr_1.tga
     - Media/Help/loot_distr_2.tga
