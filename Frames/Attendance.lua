@@ -26,15 +26,20 @@ end
 -----------------------------------------
 -- sheet
 -----------------------------------------
-GRA:CreateScrollFrame(attendanceFrame, -25, 20, {0, 0, 0, 0})
+-- side scroll (retail fix-up): a month band above the date headers, a scroll bar below the rows
+local HBAR_H = 8
+local function MonthBandHeight() return math.floor(gra.size.height * .6) end
+
+GRA:CreateScrollFrame(attendanceFrame, -25 - MonthBandHeight(), 20 + HBAR_H, {0, 0, 0, 0})
 attendanceFrame.scrollFrame:SetScrollStep(19)
 
 -----------------------------------------
 -- status frame
 -----------------------------------------
 local statusFrame = CreateFrame("Frame", nil, attendanceFrame)
-statusFrame:SetPoint("TOPLEFT", attendanceFrame.scrollFrame, "BOTTOMLEFT")
+statusFrame:SetPoint("BOTTOMLEFT", attendanceFrame)
 statusFrame:SetPoint("BOTTOMRIGHT", attendanceFrame)
+statusFrame:SetHeight(20)
 statusFrame:EnableMouse(true)
 statusFrame:SetFrameLevel(7)
 
@@ -261,59 +266,54 @@ local function GetSheetWeeks()
 	return 3
 end
 
--- Sheet start date (retail fix-up). Default: the start of the current season, or, if the season is longer than
--- the sheet, as far back as the sheet fits with its last week being the current lockout week. A date picked in
--- the date picker is kept until the next /reload; right-click the date box to go back to the default.
-local manualStartDate
-function GRA:GetDefaultStartDate()
-	local fitStart = GRA:NextDate(GRA:GetLockoutsResetDate(), -7 * (GetSheetWeeks() - 1))
-	local seasonStart = GRA:GetSeasonStart()
-	if seasonStart and seasonStart > fitStart and seasonStart <= GRA:Date() then
-		return seasonStart
-	end
-	return fitStart
-end
+-- Side scroll (retail fix-up): the sheet shows as many date columns as fit the window and scrolls sideways
+-- through all of them. viewStart is the first date shown; nil = follow the current week (it is the last
+-- one shown). A scrolled position is kept until the next /reload.
+local viewStart
+local ScrollToDate -- below, after the date header
 
-function GRA:GetSheetStartDate()
-	return manualStartDate or GRA:GetDefaultStartDate()
-end
-
--- d = "YYYYMMDD", or nil for the default
+-- d = "YYYYMMDD": scroll so that d is the first column; nil = back to the current week
 function GRA:SetSheetStartDate(d)
-	manualStartDate = d
+	viewStart = d
 end
 
--- date picker
+-- date picker: jump to a date
 local datePicker = GRA:CreateDatePicker(statusFrame, 70, 20, function(d)
-	manualStartDate = d
-	GRA:ShowAttendanceSheet()
+	ScrollToDate(d)
 end)
 datePicker:SetPoint("RIGHT", refreshBtn, "LEFT", 1, 0)
 datePicker:SetFrameLevel(8)
 
--- right-click: back to the default start date
+-- right-click: back to the current week
 datePicker:HookScript("OnMouseUp", function(self, button)
-	if button == "RightButton" and manualStartDate then
-		manualStartDate = nil
+	if button == "RightButton" then
 		GRA_Tooltip:Hide()
-		datePicker:SetDate(GRA:GetSheetStartDate())
-		GRA:ShowAttendanceSheet()
+		ScrollToDate(nil)
 	end
 end)
 datePicker:HookScript("OnEnter", function(self)
 	GRA_Tooltip:SetOwner(self, "ANCHOR_TOPRIGHT", 0, 0)
-	GRA_Tooltip:AddLine(L["Start date"])
-	GRA_Tooltip:AddLine(L["The first day shown on the sheet. By default the start of the current season, or as far back as the sheet fits, ending with the current week."], 1, 1, 1, true)
-	if manualStartDate then
-		GRA_Tooltip:AddLine(gra.colors.yellow.s .. L["Picked by you until the next /reload. Right-click to go back to the default."], 1, 1, 1, true)
-	end
+	GRA_Tooltip:AddLine(L["Go to date"])
+	GRA_Tooltip:AddLine(L["The first day shown on the sheet. Pick a day to jump there. Right-click: back to the current week."], 1, 1, 1, true)
+	GRA_Tooltip:AddLine(gra.colors.yellow.s .. L["Scroll sideways: Shift + mouse wheel on the sheet, the mouse wheel on the dates, or the bar below the sheet."], 1, 1, 1, true)
 	GRA_Tooltip:Show()
 end)
 datePicker:HookScript("OnLeave", function() GRA_Tooltip:Hide() end)
 
-local startDateLabel = statusFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-startDateLabel:SetText(L["Start date"] .. ":")
-startDateLabel:SetPoint("RIGHT", datePicker, "LEFT", -4, 0)
+-- back to the current week (it is the last one shown)
+local thisWeekBtn = GRA:CreateButton(statusFrame, L["This week"], nil, {60, 20}, "GRA_FONT_SMALL")
+thisWeekBtn:SetPoint("RIGHT", datePicker, "LEFT", 1, 0)
+thisWeekBtn:SetFrameLevel(8)
+thisWeekBtn:SetScript("OnClick", function()
+	ScrollToDate(nil)
+end)
+thisWeekBtn:HookScript("OnEnter", function(self)
+	GRA_Tooltip:SetOwner(self, "ANCHOR_TOPRIGHT", 0, 0)
+	GRA_Tooltip:AddLine(L["This week"])
+	GRA_Tooltip:AddLine(L["Scroll back so that the current lockout week is the last one shown."], 1, 1, 1, true)
+	GRA_Tooltip:Show()
+end)
+thisWeekBtn:HookScript("OnLeave", function() GRA_Tooltip:Hide() end)
 
 -- retail fix-up (H5): former members (marked as left in the roster editor) are hidden by default.
 -- The switch is shown only when the roster has former members.
@@ -321,7 +321,7 @@ local formerCB = GRA:CreateCheckButton(statusFrame, L["Former members"], nil, fu
 	GRA_Variables["showFormerMembers"] = checked
 	GRA:ShowAttendanceSheet()
 end, "GRA_FONT_SMALL", L["Former members"], L["Show members marked as left in the roster editor."])
-formerCB:SetPoint("RIGHT", startDateLabel, "LEFT", -8 - formerCB.label:GetStringWidth(), 0)
+formerCB:SetPoint("RIGHT", thisWeekBtn, "LEFT", -8 - formerCB.label:GetStringWidth(), 0)
 formerCB:SetFrameLevel(8)
 formerCB:Hide()
 
@@ -511,59 +511,106 @@ sitOutText:SetScript("OnClick", function(self, button)
 end)
 
 -- dates
+-- allDates: every column the sheet can scroll through (side scroll, retail fix-up): the raid days from the
+-- lockout week of the oldest raid log to the end of the current lockout week, plus days that have a raid log
+-- but are not raid days. allWeeks[i]: the lockout reset day of allDates[i]'s week.
+-- dateGrids: the header grids shown, dateGrids[i].date = allDates[viewOffset + i].
 local dateGrids, headerGridsFree = {}, {}
+local allDates, allWeeks, viewOffset = {}, {}, 0
+local builtWeek, builtDay -- the lockout week and the day allDates and the header were made for
+
+-- how many date columns the sheet shows (they fit the window): 1 day 16w, 2 days 8w, 3 days 5w, 4 days 4w, 5-7 days 3w
+local function GetVisibleColumns()
+	return GetSheetWeeks() * #_G[GRA_R_Config]["raidInfo"]["days"]
+end
+
+local function MaxOffset()
+	return math.max(#allDates - #dateGrids, 0)
+end
+
+-- the offset that shows d as the first column, clamped; nil = the current week as the last one shown
+local function OffsetForDate(d)
+	if not d then return MaxOffset() end
+	for i, date in ipairs(allDates) do
+		if date >= d then return math.min(i - 1, MaxOffset()) end
+	end
+	return MaxOffset()
+end
+
+local function BuildDates()
+	wipe(allDates)
+	wipe(allWeeks)
+	local isRaidDay = {}
+	for _, wday in pairs(_G[GRA_R_Config]["raidInfo"]["days"]) do isRaidDay[wday] = true end
+
+	local thisWeek = GRA:GetLockoutsResetDate()
+	local last = GRA:NextDate(thisWeek, 6)
+	-- at least as many weeks as the sheet shows, even without older raid logs
+	local first = GRA:NextDate(thisWeek, -7 * (GetSheetWeeks() - 1))
+	for d in pairs(_G[GRA_R_RaidLogs]) do
+		if type(d) == "string" and #d == 8 and d < first then first = d end
+	end
+	-- back to the lockout reset day of that week
+	local wday = select(2, GRA:DateToWeekday(first))
+	first = GRA:NextDate(first, -((wday - gra.RAID_LOCKOUTS_RESET) % 7))
+	wday = gra.RAID_LOCKOUTS_RESET
+
+	local d, week = first, first
+	while d <= last do
+		if wday == gra.RAID_LOCKOUTS_RESET then week = d end
+		if isRaidDay[wday] or _G[GRA_R_RaidLogs][d] then
+			allDates[#allDates + 1] = d
+			allWeeks[#allDates] = week
+		end
+		d = GRA:NextDate(d)
+		wday = wday % 7 + 1
+	end
+	builtWeek = thisWeek
+end
+
+-- header texts for the columns shown: today in green, the first raid day of each lockout week in red
+-- (with one raid day per week all are white)
+local function FillHeader()
+	local today = GRA:Date()
+	local weekColor = #_G[GRA_R_Config]["raidInfo"]["days"] ~= 1
+	for i, g in ipairs(dateGrids) do
+		local idx = viewOffset + i
+		local d = allDates[idx]
+		local color = "|cffFFFFFF"
+		if d == today then
+			color = gra.colors.chartreuse.s
+		elseif weekColor and (idx == 1 or allWeeks[idx] ~= allWeeks[idx - 1]) then
+			color = gra.colors.firebrick.s
+		end
+		-- store date(string "20170330"), use it for _G[GRA_R_Roster]["playerName"]["details"]["date"]
+		g.date = d
+		g:SetText(color .. GRA:FormatDateHeader(d))
+	end
+	builtDay = today
+end
+
 local function CreateDateHeader()
-	local days = _G[GRA_R_Config]["raidInfo"]["days"]
-	local daysPerWeek = #days
-	-- show x weeks in sheet: 1 day 16w, 2 days 8w, 3 days 5w, 4 days 4w, 5-7 days 3w
-	local weeks = GetSheetWeeks()
-
-	local firstRaidDay, temp, color = nil, gra.RAID_LOCKOUTS_RESET, nil
-	-- calc first raid day after RAID_LOCKOUTS_RESET day
-	for i = 1, 7 do
-		if GRA:TContains(days, temp) then
-			firstRaidDay = temp
-			break
+	BuildDates()
+	local n = math.min(GetVisibleColumns(), #allDates)
+	for i = 1, n do
+		-- header grids are kept and reused (REVIEW.md M22)
+		local g = headerGridsFree[#headerGridsFree]
+		if g then
+			headerGridsFree[#headerGridsFree] = nil
+			g:Show()
+		else
+			g = GRA:CreateGrid(headerFrame, gra.size.grid_dates, " ", nil)
+			g:GetFontString():SetWordWrap(true) -- two lines: weekday and day
+			g:GetFontString():ClearAllPoints()
+			g:GetFontString():SetPoint("BOTTOM", 0, 1)
 		end
-		temp = (temp == 7) and 1 or (temp + 1)
-	end
-
-	local startDate = GRA:GetSheetStartDate()
-	for i = 1, weeks do
-		for j = 1, 7 do -- 7 days
-			local wday = select(2, GRA:DateToWeekday(startDate))
-			if GRA:TContains(days, wday) then -- is a raid day
-				-- color first day for every raid lockouts period
-				-- one day per week = white
-				if daysPerWeek ~= 1 and (wday == gra.RAID_LOCKOUTS_RESET or wday == firstRaidDay) then
-					color = gra.colors.firebrick.s
-				else
-					color = "|cffFFFFFF"
-				end
-				-- header grids are kept and reused (REVIEW.md M22)
-				local g = headerGridsFree[#headerGridsFree]
-				if g then
-					headerGridsFree[#headerGridsFree] = nil
-					g:SetText(color..GRA:FormatDateHeader(startDate))
-					g:Show()
-				else
-					g = GRA:CreateGrid(headerFrame, gra.size.grid_dates, color..GRA:FormatDateHeader(startDate), nil)
-					g:GetFontString():ClearAllPoints()
-					g:GetFontString():SetPoint("BOTTOM", 0, 1)
-				end
-				dateGrids[#dateGrids+1] = g
-				-- store date(string "20170330"), use it for _G[GRA_R_Roster]["playerName"]["details"]["date"]
-				dateGrids[#dateGrids]["date"] = startDate
-				if #dateGrids == 1 then -- first
-					-- dateGrids[#dateGrids]:SetPoint("LEFT", lastColumn, "RIGHT", -1, 0)
-				else
-					dateGrids[#dateGrids]:SetPoint("LEFT", dateGrids[#dateGrids-1], "RIGHT", -1, 0)
-				end
-				color = "|cffFFFFFF"
-			end
-			startDate = GRA:NextDate(startDate)
+		dateGrids[i] = g
+		if i > 1 then -- the first one is placed by SetColumns
+			g:SetPoint("LEFT", dateGrids[i - 1], "RIGHT", -1, 0)
 		end
 	end
+	viewOffset = OffsetForDate(viewStart)
+	FillHeader()
 end
 
 function GRA:SetColumns()
@@ -1066,6 +1113,259 @@ local function RefreshSheetByDate(d)
 	end
 end
 
+-----------------------------------------
+-- side scroll (retail fix-up)
+-----------------------------------------
+-- month band: one box per month shown, above the date headers
+local monthBoxes, monthLines = {}, {}
+local function GetMonthBox(i)
+	local box = monthBoxes[i]
+	if not box then
+		box = CreateFrame("Frame", nil, headerFrame, "BackdropTemplate")
+		box:SetBackdrop({bgFile = "Interface\\Buttons\\WHITE8x8", edgeFile = "Interface\\Buttons\\WHITE8x8", edgeSize = 1})
+		box:SetBackdropBorderColor(0, 0, 0, 1)
+		box.text = box:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
+		box.text:SetPoint("CENTER", 0, 0)
+		box.text:SetWordWrap(false)
+		monthBoxes[i] = box
+	end
+	return box
+end
+
+-- month separators: a line through the header and the rows where a new month starts
+local lineFrame = CreateFrame("Frame", nil, attendanceFrame)
+lineFrame:SetAllPoints(attendanceFrame)
+lineFrame:SetFrameLevel(10)
+local function GetMonthLine(i)
+	local line = monthLines[i]
+	if not line then
+		line = lineFrame:CreateTexture(nil, "OVERLAY")
+		line:SetColorTexture(1, .82, 0, .6)
+		line:SetWidth(2)
+		monthLines[i] = line
+	end
+	return line
+end
+
+-- the longest label that fits: "December 2026", "Dec 2026", "Dec", ""
+local function SetMonthLabel(box, d, width)
+	local month, year = tonumber(string.sub(d, 5, 6)), string.sub(d, 1, 4)
+	local isNow = string.sub(d, 1, 6) == string.sub(GRA:Date(), 1, 6)
+	local long, short = GRA:GetMonthNames(false)[month], GRA:GetMonthNames(true)[month]
+	box.text:SetTextColor(isNow and 1 or .9, isNow and .82 or .9, isNow and 0 or .9)
+	for _, label in ipairs({long .. " " .. year, short .. " " .. year, short}) do
+		box.text:SetText(label)
+		if box.text:GetStringWidth() <= width - 4 then return end
+	end
+	box.text:SetText("")
+end
+
+local function UpdateMonthBand()
+	local boxes, lines = 0, 0
+	local bandH = MonthBandHeight()
+	local colW = gra.size.grid_dates - 1
+	-- the lines end at the last row, or at the bottom of the sheet
+	local sf = attendanceFrame.scrollFrame
+	-- the two-line date headers (weekday, day) are taller than their grid: the band sits above the text
+	local gap = 0
+	if dateGrids[1] then
+		gap = math.max(0, math.ceil(dateGrids[1]:GetFontString():GetStringHeight() + 1 - gra.size.height)) + 1
+	end
+	local lineH = gra.size.height + gap + bandH + math.min(sf.content:GetHeight(), sf:GetHeight())
+
+	local i = 1
+	while i <= #dateGrids do
+		local month = string.sub(dateGrids[i].date, 1, 6)
+		local j = i
+		while dateGrids[j + 1] and string.sub(dateGrids[j + 1].date, 1, 6) == month do j = j + 1 end
+
+		boxes = boxes + 1
+		local box = GetMonthBox(boxes)
+		box:ClearAllPoints()
+		box:SetPoint("BOTTOMLEFT", dateGrids[i], "TOPLEFT", 0, gap)
+		box:SetPoint("BOTTOMRIGHT", dateGrids[j], "TOPRIGHT", 0, gap)
+		box:SetHeight(bandH)
+		-- months alternate between two shades
+		local shade = tonumber(string.sub(month, 5, 6)) % 2 == 0 and .2 or .13
+		box:SetBackdropColor(shade, shade, shade, .9)
+		SetMonthLabel(box, dateGrids[i].date, (j - i + 1) * colW + 1)
+		box:Show()
+
+		if i > 1 then
+			lines = lines + 1
+			local line = GetMonthLine(lines)
+			line:ClearAllPoints()
+			line:SetPoint("TOP", dateGrids[i], "TOPLEFT", 0, gap + bandH)
+			line:SetHeight(lineH)
+			line:Show()
+		end
+		i = j + 1
+	end
+	for k = boxes + 1, #monthBoxes do monthBoxes[k]:Hide() end
+	for k = lines + 1, #monthLines do monthLines[k]:Hide() end
+end
+
+-- scroll bar below the rows, under the date columns: looks like the sheet's vertical scroll bar
+-- (dark track, green thumb sized to the part shown) and works the same way
+local RequestScroll -- below
+local scrollBar = CreateFrame("Frame", nil, attendanceFrame, "BackdropTemplate")
+GRA:StylizeFrame(scrollBar, {.1, .1, .1, .8})
+scrollBar:SetHeight(5)
+scrollBar:SetFrameLevel(8)
+scrollBar:EnableMouse(true)
+scrollBar:Hide()
+
+local scrollThumb = CreateFrame("Frame", nil, scrollBar, "BackdropTemplate")
+GRA:StylizeFrame(scrollThumb, {.5, 1, 0, .8})
+scrollThumb:SetHeight(5)
+scrollThumb:SetPoint("LEFT")
+scrollThumb:EnableMouse(true)
+scrollThumb:SetHitRectInsets(0, 0, -5, -5)
+
+-- room the thumb can move in
+local function ThumbRange()
+	return math.max(scrollBar:GetWidth() - scrollThumb:GetWidth(), 1)
+end
+
+local function PlaceThumb(offset)
+	local max = MaxOffset()
+	local x = max > 0 and ThumbRange() * offset / max or 0
+	scrollThumb:SetPoint("LEFT", x, 0)
+end
+
+-- thumb left edge (bar coordinates) -> column offset
+local function OffsetAt(x)
+	return math.floor(math.max(0, math.min(x / ThumbRange(), 1)) * MaxOffset() + .5)
+end
+
+local function CursorX()
+	return GetCursorPosition() / scrollBar:GetEffectiveScale()
+end
+
+-- drag the thumb
+scrollThumb:SetScript("OnMouseDown", function(self, button)
+	if button ~= "LeftButton" then return end
+	local grabX = CursorX() - self:GetLeft()
+	self:SetScript("OnUpdate", function()
+		local x = math.max(0, math.min(CursorX() - grabX - scrollBar:GetLeft(), ThumbRange()))
+		scrollThumb:SetPoint("LEFT", x, 0)
+		RequestScroll(OffsetAt(x))
+	end)
+end)
+scrollThumb:SetScript("OnMouseUp", function(self)
+	self:SetScript("OnUpdate", nil)
+	PlaceThumb((OffsetAt(select(4, self:GetPoint(1)) or 0)))
+end)
+
+-- click on the track: center the thumb there
+scrollBar:SetScript("OnMouseDown", function(self, button)
+	if button ~= "LeftButton" then return end
+	RequestScroll(OffsetAt(CursorX() - self:GetLeft() - scrollThumb:GetWidth() / 2))
+end)
+
+local function UpdateScrollBar()
+	if #dateGrids == 0 or MaxOffset() == 0 then
+		scrollBar:Hide()
+		return
+	end
+	-- the date columns start after the name and the rate columns shown
+	local x = gra.size.grid_name - 1
+	for _, key in ipairs({"AR_30", "AR_60", "AR_90", "AR_Season", "AR_Lifetime", "Sit_Out"}) do
+		if GRA_Variables["columns"][key] then x = x + gra.size.grid_others - 1 end
+	end
+	local width = #dateGrids * (gra.size.grid_dates - 1) + 1
+	scrollBar:ClearAllPoints()
+	scrollBar:SetPoint("TOPLEFT", attendanceFrame.scrollFrame, "BOTTOMLEFT", x, -2)
+	scrollBar:SetWidth(width)
+	-- thumb width: the share of all columns that is shown
+	scrollThumb:SetWidth(math.max(width * #dateGrids / #allDates, 10))
+	if not scrollThumb:GetScript("OnUpdate") then PlaceThumb(viewOffset) end
+	scrollBar:Show()
+end
+
+-- everything that follows the scroll position, except the cells
+local function UpdateSideScroll()
+	UpdateMonthBand()
+	UpdateScrollBar()
+	if dateGrids[1] then datePicker:SetDate(dateGrids[1].date) end
+	thisWeekBtn:SetEnabled(#dateGrids ~= 0 and viewOffset ~= MaxOffset())
+end
+
+-- empty a cell before it shows another day
+local function ClearCell(g)
+	g:SetAttendance(nil)
+	g:SetText("")
+	g:ShowNoteMark(false)
+	g:ShowSitOutMark(false)
+	g.tipDate = nil
+end
+
+local function SetViewOffset(offset)
+	offset = math.max(0, math.min(offset, MaxOffset()))
+	-- at the end = follow the current week, also after a new week starts
+	viewStart = offset < MaxOffset() and allDates[offset + 1] or nil
+	if offset ~= viewOffset then
+		viewOffset = offset
+		HideTooltip()
+		FillHeader()
+		for _, row in pairs(loaded) do
+			for k, g in ipairs(row.dateGrids) do
+				ClearCell(g)
+				if row.alts then
+					for _, alt in pairs(row.alts) do
+						if alt.dateGrids[k] then ClearCell(alt.dateGrids[k]) end
+					end
+				end
+			end
+			LoadRowDetails(row)
+		end
+	end
+	UpdateSideScroll()
+end
+
+-- mouse wheel and the scroll bar fire fast: apply the last position once per frame
+local pendingOffset
+local scrollDriver = CreateFrame("Frame")
+local function ApplyPending(self)
+	self:SetScript("OnUpdate", nil)
+	local offset = pendingOffset
+	pendingOffset = nil
+	if offset then SetViewOffset(offset) end
+end
+RequestScroll = function(offset)
+	pendingOffset = offset
+	scrollDriver:SetScript("OnUpdate", ApplyPending)
+end
+
+local function ScrollBy(columns)
+	if #dateGrids == 0 then return end
+	RequestScroll(math.max(0, math.min((pendingOffset or viewOffset) + columns, MaxOffset())))
+end
+
+-- d = "YYYYMMDD" as the first column, nil = the current week as the last one
+ScrollToDate = function(d)
+	pendingOffset = nil
+	if #dateGrids == 0 then
+		viewStart = d
+		return
+	end
+	SetViewOffset(OffsetForDate(d))
+end
+
+-- Shift + mouse wheel on the sheet, the mouse wheel on the header or the scroll bar: one column per step
+local verticalWheel = attendanceFrame.scrollFrame:GetScript("OnMouseWheel")
+attendanceFrame.scrollFrame:SetScript("OnMouseWheel", function(self, delta)
+	if IsShiftKeyDown() and #dateGrids ~= 0 then
+		ScrollBy(-delta)
+	else
+		verticalWheel(self, delta)
+	end
+end)
+headerFrame:EnableMouseWheel(true)
+headerFrame:SetScript("OnMouseWheel", function(self, delta) ScrollBy(-delta) end)
+scrollBar:EnableMouseWheel(true)
+scrollBar:SetScript("OnMouseWheel", function(self, delta) ScrollBy(-delta) end)
+
 local function RefreshSheetByDates(dates)
 	for _, d in pairs(dates) do
 		RefreshSheetByDate(d)
@@ -1221,6 +1521,7 @@ local function HideAll()
 		table.insert(headerGridsFree, dateGrids[i])
 	end
 	wipe(dateGrids)
+	UpdateSideScroll() -- hides the month band, the lines and the scroll bar
 
 	-- attendanceFrame.loaded = 0
 	attendanceFrame.scrollFrame:Reset() -- rows go back to rowPool
@@ -1246,6 +1547,7 @@ function GRA:ShowAttendanceSheet()
 
 		UpdateMemberInfo()
 		UpdateFormerSwitch()
+		UpdateSideScroll()
 		attendanceFrame.scrollFrame:SetScrollClamped(scroll)
 
 		if attendanceFrame.scrollFrame.mask then attendanceFrame.scrollFrame.mask:Hide() end
@@ -1262,7 +1564,7 @@ local function EnableMiniMode(f)
 	if f then
 		legendFrame:Hide()
 		datePicker:Hide()
-		startDateLabel:Hide()
+		thisWeekBtn:Hide()
 		refreshBtn:ClearAllPoints()
 		refreshBtn:SetPoint("BOTTOMRIGHT", gra.mainFrame, -62, 5)
 
@@ -1272,7 +1574,7 @@ local function EnableMiniMode(f)
 
 		legendFrame:Show()
 		datePicker:Show()
-		startDateLabel:Show()
+		thisWeekBtn:Show()
 		refreshBtn:ClearAllPoints()
 		refreshBtn:SetPoint("BOTTOMRIGHT", 0, 1)
 
@@ -1310,11 +1612,6 @@ end
 
 -- new season or edited start date: admins recalculate the rates
 GRA:RegisterEvent("GRA_SEASON", "AttendanceFrame_SeasonUpdate", function()
-	-- the default start date follows the season (it is only known a few seconds after login)
-	if not manualStartDate and #loaded ~= 0 and attendanceFrame:IsVisible() then
-		datePicker:SetDate(GRA:GetSheetStartDate())
-		GRA:ShowAttendanceSheet()
-	end
 	if gra.isAdmin then CalcAR() end
 end)
 
@@ -1334,8 +1631,17 @@ attendanceFrame:SetScript("OnShow", function()
 	refreshCB_ALL()
 	]=]
 
-	datePicker:SetDate(GRA:GetSheetStartDate())
-	
+	-- a new lockout week: more columns; a new day: today's header
+	if #loaded ~= 0 and #dateGrids ~= 0 then
+		if builtWeek ~= GRA:GetLockoutsResetDate() then
+			GRA:ShowAttendanceSheet()
+		else
+			if builtDay ~= GRA:Date() then FillHeader() end
+			-- the month lines follow the sheet's height, which may be unknown while it was hidden
+			UpdateSideScroll()
+		end
+	end
+
 	if next(dirtyDates) then
 		for d in pairs(dirtyDates) do
 			RefreshSheetByDate(d)
@@ -1384,9 +1690,11 @@ function attendanceFrame:Resize()
 	sitOutText:SetSize(gra.size.grid_others, gra.size.height)
 	-- scroll
 	attendanceFrame.scrollFrame:SetScrollStep(gra.size.height-1)
-	attendanceFrame.scrollFrame:Resize(-gra.size.height-5, gra.size.height)
+	attendanceFrame.scrollFrame:Resize(-gra.size.height-5-MonthBandHeight(), gra.size.height+HBAR_H)
+	statusFrame:SetHeight(gra.size.height)
 	-- button
 	refreshBtn:SetSize(unpack(gra.size.button_refresh))
 	datePicker:SetSize(unpack(gra.size.button_datePicker))
+	thisWeekBtn:SetSize(gra.size.button_refresh[1] + 10, gra.size.button_refresh[2])
 	datePicker:Resize(gra.size.button_datePicker_outter[1], gra.size.button_datePicker_outter[2], gra.size.button_datePicker_inner[1], gra.size.button_datePicker_inner[2])
 end

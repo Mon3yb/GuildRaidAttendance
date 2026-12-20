@@ -74,6 +74,13 @@ Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later
   update notice and must update); the TOC version comes from the tag (`@project-version@`);
   `/gra testlogs` and `/gra testadmin` are stripped from builds (`--@debug@`); only files the
   addon needs are packaged; `tools/test-install.sh` builds and installs a test copy.
+- Unreleased: the sheet **scrolls sideways** instead of having a start date. It shows as many date columns as fit the
+  window (same count as before) and scrolls from the lockout week of the oldest raid log to the end of the current
+  week; it opens with the current week as the last one. Shift + mouse wheel on the rows, the mouse wheel on the
+  header, or the bar under the sheet move it one column per step. A month band above the dates (current month in
+  gold) and a gold line where a month starts show where you are; today's date is green. The date box jumps to a
+  date, and **This week** (or right-click on the date box) goes back. Days with a raid log that are not raid days
+  now get a column too. The season start no longer decides the first column. Costs about one row of height.
 
 ## Testing
 Mock-client load test (`harness/` in the project files folder): loads every file in TOC order

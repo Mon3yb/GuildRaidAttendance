@@ -1169,7 +1169,7 @@ function GRA:GenerateTestLogs()
 		end
 		d = GRA:NextDate(d)
 	end
-	if GRA.SetSheetStartDate then GRA:SetSheetStartDate(first) end -- show the fake weeks on the sheet
+	if GRA.SetSheetStartDate then GRA:SetSheetStartDate(nil) end -- the sheet shows the current week, so the fake weeks too
 	GRA:Print(L["Created %d fake raid logs (marked as test data). Remove them with /gra testlogs clear."]:format(created))
 	GRA:RefreshAfterTestLogs()
 end
@@ -1182,7 +1182,7 @@ function GRA:ClearTestLogs()
 			removed = removed + 1
 		end
 	end
-	if GRA.SetSheetStartDate then GRA:SetSheetStartDate(nil) end -- back to the default start date
+	if GRA.SetSheetStartDate then GRA:SetSheetStartDate(nil) end -- back to the current week
 	GRA:Print(L["Removed %d fake raid logs."]:format(removed))
 	GRA:RefreshAfterTestLogs()
 end

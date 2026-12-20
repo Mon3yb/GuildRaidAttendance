@@ -155,6 +155,22 @@ The sender must be listed in the guild info `#GRA:` line.
 - [ ] **[A] H3** No GRA Lua errors at all during or after the encounter (the sheet and logs update right after
       join/leave/boss events).
 
+## 8b. Sheet side scroll (unreleased)
+
+- [ ] The sheet opens with the current week as the last columns; **This week** is greyed out.
+- [ ] Shift + mouse wheel on the rows scrolls sideways one column per step; without Shift it still scrolls up and down.
+- [ ] The mouse wheel on the header (dates, month band) and on the bar under the sheet scrolls sideways.
+- [ ] Dragging the bar scrolls; spinning the wheel fast stays smooth and stops at both ends.
+- [ ] The month band shows the right month and year over each group of columns (current month in gold), and a gold
+      line runs from the band down to the last row where a month starts.
+- [ ] Today's date header is green; the first raid day of each lockout week is red.
+- [ ] Hover and double-click a cell after scrolling: the tooltip and the raid log are for the date shown above it.
+- [ ] Pick a date in the date box: that day becomes the first column. Right-click the date box, or **This week**: back.
+- [ ] Scroll back, then edit an attendance or click Refresh: the sheet stays at the same dates.
+- [ ] Minimal mode hides the band, lines, bar and **This week**; turning it off brings them back.
+- [ ] Large frame size (Appearance): band, bar and status line don't overlap.
+- [ ] `/gra testlogs` shows the fake weeks; `/gra testlogs clear` removes them.
+
 ## 9. Open questions from REVIEW.md to note while testing
 
 These feed `retail/FACTS.md` in wow-data. Note the answer and the date.
