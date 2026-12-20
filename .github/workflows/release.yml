@@ -33,8 +33,9 @@ jobs:
       - name: Package
         uses: BigWigsMods/packager@v2
         with:
-          # -d: dry run (no uploads) for everything but a tag
-          args: ${{ github.ref_type == 'tag' && '' || '-d' }}
+          # -d: dry run (no uploads) for everything but a tag. The tag case must be the
+          # empty string on the right: an empty string on the left of || is false.
+          args: ${{ github.ref_type != 'tag' && '-d' || '' }}
 
       - name: Keep the zip as an artifact (dry run)
         if: github.ref_type != 'tag'
@@ -43,4 +44,5 @@ jobs:
           name: GuildRaidAttendance-package
           path: .release/*.zip
           include-hidden-files: true
-          if-no-files-found: error
+          # a push of main together with a tag builds nothing here ("future tag")
+          if-no-files-found: warn
