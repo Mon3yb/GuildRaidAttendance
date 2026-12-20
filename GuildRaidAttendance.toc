@@ -13,6 +13,7 @@
 ## Category: Raid
 ## X-Website: https://github.com/Mon3yb/GuildRaidAttendance
 ## X-Issues: https://github.com/Mon3yb/GuildRaidAttendance/issues
+## X-Curse-Project-ID: 1888890
 
 embeds.xml
 

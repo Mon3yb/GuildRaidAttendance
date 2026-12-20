@@ -17,7 +17,10 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
-      # Add CF_API_KEY / WAGO_API_TOKEN / WOWI_API_TOKEN as repository secrets to upload there too.
+      # CurseForge upload: repository secret CF_API_KEY (token from https://authors.curseforge.com/account/api-tokens),
+      # project chosen by ## X-Curse-Project-ID in the TOC. Unset secret = the packager skips CurseForge.
+      CF_API_KEY: ${{ secrets.CF_API_KEY }}
+      # Add WAGO_API_TOKEN / WOWI_API_TOKEN the same way to upload there too.
     steps:
       - name: Checkout
         uses: actions/checkout@v4
