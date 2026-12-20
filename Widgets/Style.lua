@@ -97,12 +97,10 @@ end
 skins.tooltip = skins.popup
 
 -- window backgrounds (Blizzard style), chosen on the Appearance page and changed at once.
--- GRA_A_Variables["styleBackground"]: a key of gra.STYLE_BACKGROUNDS, ["styleBackgroundDim"]: 0..0.9
+-- GRA_A_Variables["styleBackground"]: a key of gra.STYLE_BACKGROUNDS (an unknown key shows the first),
+-- ["styleBackgroundDim"]: 0..0.8
 gra.STYLE_BACKGROUNDS = {
 	{key = "rock", label = "Rock", file = [[Interface\FrameGeneral\UI-Background-Rock]]},
-	{key = "rockBrown", label = "Rock (brown)", atlas = "UI-Background-Rock-Brown"},
-	{key = "parchment", label = "Parchment (map)", atlas = "AdventureMap_TileBg_Parchment"},
-	{key = "parchmentMission", label = "Parchment (missions)", atlas = "GarrMission_MissionParchment"},
 	{key = "stone", label = "Stone", atlas = "ClassHall_StoneFrame-BackgroundTile"},
 	{key = "wood", label = "Wood", atlas = "Garr_WoodFrame-BackgroundTile"},
 	{key = "bank", label = "Bank", atlas = "bank-frame-background"},
