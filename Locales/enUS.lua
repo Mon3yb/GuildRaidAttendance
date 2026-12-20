@@ -111,6 +111,21 @@ select(2, ...).L = setmetatable({
 		<img src="Interface\AddOns\GuildRaidAttendance\Media\Help\loot_distr_3.tga" height="256" align="center"/>
 	]],
 	["ARSeason"] = "AR Season",
+	["1.1.0"] = [[
+		<h2>|A:UI-HUD-Calendar-1-Mouseover:16:16|a  |cffFFD100Attendance sheet|r</h2>
+		<p>|TInterface\Buttons\WHITE8x8:6:6:0:-3:8:8:0:8:0:8:128:255:0|t  The sheet scrolls sideways instead of starting at a fixed date. It opens at the current week and reaches back to your oldest raid log.</p>
+		<p>|TInterface\Buttons\WHITE8x8:6:6:0:-3:8:8:0:8:0:8:128:255:0|t  Scroll with |cFF00CCFFShift + mouse wheel|r on the rows, the mouse wheel on the dates, or the green bar under the sheet.</p>
+		<p>|TInterface\Buttons\WHITE8x8:6:6:0:-3:8:8:0:8:0:8:128:255:0|t  A month band above the dates shows month and year; a gold line marks where a new month starts. Today is green.</p>
+		<p>|TInterface\Buttons\WHITE8x8:6:6:0:-3:8:8:0:8:0:8:128:255:0|t  |cFF00CCFFThis week|r, or a right-click on the date box, goes back to the current week. The date box jumps to the day you pick.</p>
+		<p>|TInterface\Buttons\WHITE8x8:6:6:0:-3:8:8:0:8:0:8:128:255:0|t  Days with a raid log that are not raid days get a column too.</p>
+		<br/>
+		<h2>|A:loottoast-arrow-green:16:16|a  |cffFFD100Sending data|r</h2>
+		<p>|TInterface\Buttons\WHITE8x8:6:6:0:-3:8:8:0:8:0:8:128:255:0|t  Shares use a new compression library. |cffFF3030Everyone needs this version:|r members on 1.0.1 or older see an update notice instead of the data.</p>
+		<br/>
+		<h2>|A:QuestNormal:16:16|a  |cffFFD100Good to know|r</h2>
+		<p>|TInterface\Buttons\WHITE8x8:6:6:0:-3:8:8:0:8:0:8:128:255:0|t  Progress bars use Blizzard's built-in smooth bar.</p>
+		<p>|TInterface\Buttons\WHITE8x8:6:6:0:-3:8:8:0:8:0:8:128:255:0|t  Smaller download: libraries come from their upstream projects and dev files are no longer included.</p>
+	]],
 	["1.0.0"] = [[
 		<h1>What's new since the original r97</h1>
 		<p>|cffaaaaaaRetail fix-up for Midnight (12.x). Attendance only: EPGP, DKP and loot tools are removed. MIT-licensed with the original author's permission (Help > Credits).|r</p>
