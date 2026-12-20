@@ -63,7 +63,7 @@ local function UpdateMemberInfo()
 			end
 		end
 	end
-	membersText:SetText("|cff80FF00" .. L["Members: "] .. "|r" .. members .. "   "
+	membersText:SetText(gra.colors.accent.s .. L["Members: "] .. "|r" .. members .. "   "
 		.. tankIcon .. tank .. "  " .. healerIcon .. healer .. "  " .. dpsIcon .. dps)
 end
 
@@ -898,7 +898,7 @@ local function EmptyCellTooltip(g)
 	GRA_Tooltip:AddLine(GRA:FormatDate(d))
 	GRA_Tooltip:AddLine(L["No raid log on this day."], 1, 1, 1)
 	if CanCreateLog(d) then
-		GRA_Tooltip:AddLine(gra.colors.chartreuse.s .. L["Double-click to create one."])
+		GRA_Tooltip:AddLine(gra.colors.accent.s .. L["Double-click to create one."])
 	elseif d > GRA:Date() then
 		GRA_Tooltip:AddLine(gra.colors.grey.s .. L["This day is still ahead."])
 	end

@@ -12,7 +12,7 @@ configFrame:SetPoint("TOPLEFT", gra.mainFrame, "TOPRIGHT", 2, 0)
 -- roster settings
 -----------------------------------------
 local rosterSection = configFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-rosterSection:SetText("|cff80FF00"..L["Roster"].."|r")
+rosterSection:SetText(gra.colors.accent.s ..L["Roster"].."|r")
 rosterSection:SetPoint("TOPLEFT", 5, -5)
 GRA:CreateSeparator(configFrame, rosterSection)
 
@@ -111,7 +111,7 @@ end)
 -- attendance sheet settings
 -----------------------------------------
 local sheetSection = configFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-sheetSection:SetText("|cff80FF00"..L["Attendance Sheet"].."|r")
+sheetSection:SetText(gra.colors.accent.s ..L["Attendance Sheet"].."|r")
 sheetSection:SetPoint("TOPLEFT", 5, -95)
 GRA:CreateSeparator(configFrame, sheetSection)
 
@@ -440,7 +440,7 @@ end
 -- misc
 -----------------------------------------
 local miscSection = configFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-miscSection:SetText("|cff80FF00"..L["Misc"].."|r")
+miscSection:SetText(gra.colors.accent.s ..L["Misc"].."|r")
 miscSection:SetPoint("TOPLEFT", 5, -336) -- retail fix-up: was -320, room for the late grace row
 GRA:CreateSeparator(configFrame, miscSection)
 

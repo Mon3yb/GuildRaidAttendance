@@ -5,9 +5,7 @@ local LPP = LibStub:GetLibrary("LibPixelPerfect")
 local appearanceFrame = GRA:CreateFrame(L["Appearance"], "GRA_AppearanceFrame", gra.mainFrame, 151, gra.mainFrame:GetHeight())
 gra.appearanceFrame = appearanceFrame
 appearanceFrame:SetPoint("TOPLEFT", gra.mainFrame, "TOPRIGHT", 2, 0)
-appearanceFrame.header.closeBtn:SetText("←")
-local fontName = appearanceFrame.header.closeBtn:GetFontString():GetFont()
-appearanceFrame.header.closeBtn:GetFontString():SetFont(fontName, 11)
+GRA:SetBackButton(appearanceFrame.header.closeBtn) -- back to Config
 appearanceFrame.header.closeBtn:SetScript("OnClick", function() appearanceFrame:Hide() gra.configFrame:Show() end)
 
 local reloadBtn = GRA:CreateButton(appearanceFrame, L["Reload UI"], "red", {appearanceFrame:GetWidth()-10, 20}, "GRA_FONT_SMALL")
@@ -27,7 +25,7 @@ tip:SetText(gra.colors.firebrick.s .. L["Some of the settings above require a UI
 -- font
 -----------------------------------------
 local fontSection = appearanceFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-fontSection:SetText("|cff80FF00"..L["Font"].."|r")
+fontSection:SetText(gra.colors.accent.s ..L["Font"].."|r")
 fontSection:SetPoint("TOPLEFT", 5, -5)
 GRA:CreateSeparator(appearanceFrame, fontSection)
 
@@ -118,7 +116,7 @@ function GRA:SetScale(factor)
 end
 
 local scaleSection = appearanceFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-scaleSection:SetText("|cff80FF00"..L["Frame Scale"].."|r")
+scaleSection:SetText(gra.colors.accent.s ..L["Frame Scale"].."|r")
 scaleSection:SetPoint("TOPLEFT", 5, -85)
 GRA:CreateSeparator(appearanceFrame, scaleSection)
 
@@ -158,7 +156,7 @@ scaleDropDown:SetItems(items)
 -- style (Widgets/Style.lua)
 -----------------------------------------
 local styleSection = appearanceFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-styleSection:SetText("|cff80FF00"..L["Style"].."|r")
+styleSection:SetText(gra.colors.accent.s ..L["Style"].."|r")
 styleSection:SetPoint("TOPLEFT", 5, -165)
 GRA:CreateSeparator(appearanceFrame, styleSection)
 

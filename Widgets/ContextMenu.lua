@@ -51,7 +51,7 @@ function GRA:ShowContextMenu(parent, width, title, numItems, items)
 
 	if title then
 		gra.contextMenu.titleFrame:SetSize(width, height)
-		gra.contextMenu.titleFrame.text:SetText(gra.colors.chartreuse.s .. title)
+		gra.contextMenu.titleFrame.text:SetText(gra.colors.accent.s .. title)
 		gra.contextMenu.titleFrame:Show()
 	else
 		gra.contextMenu.titleFrame:Hide()
@@ -71,7 +71,7 @@ function GRA:ShowContextMenu(parent, width, title, numItems, items)
 		GRA:CreateScrollFrame(gra.contextMenu, 0, 19)
 		gra.contextMenu.highlight = gra.contextMenu.scrollFrame.content:CreateTexture()
 		gra.contextMenu.highlight:SetSize(5, height - 2)
-		gra.contextMenu.highlight:SetColorTexture(unpack(gra.colors.chartreuse.t))
+		gra.contextMenu.highlight:SetColorTexture(unpack(gra.colors.accent.t))
 	end
 	gra.contextMenu.scrollFrame:SetScrollStep(height - 1)
 	gra.contextMenu.scrollFrame:Reset()

@@ -23,9 +23,7 @@ local CLASS_ROLES = {
 local rosterEditorFrame = GRA:CreateFrame(L["Roster Editor"], "GRA_RosterEditorFrame", gra.mainFrame, 190, gra.mainFrame:GetHeight())
 gra.rosterEditorFrame = rosterEditorFrame
 rosterEditorFrame:SetPoint("TOPLEFT", gra.mainFrame, "TOPRIGHT", 2, 0)
-rosterEditorFrame.header.closeBtn:SetText("←")
-local fontName = GRA_FONT_BUTTON:GetFont()
-rosterEditorFrame.header.closeBtn:GetFontString():SetFont(fontName, 11)
+GRA:SetBackButton(rosterEditorFrame.header.closeBtn) -- back to Config
 rosterEditorFrame.header.closeBtn:SetScript("OnClick", function() rosterEditorFrame:Hide() gra.configFrame:Show() end)
 
 
@@ -59,7 +57,7 @@ end)
 tip:SetScript("OnLeave", function() GRA_Tooltip:Hide() end)
 
 local rosterText = tip:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-rosterText:SetText(gra.colors.chartreuse.s .. L["Hover for more information."])
+rosterText:SetText(gra.colors.accent.s .. L["Hover for more information."])
 rosterText:SetPoint("LEFT")
 
 -- pending changes, keyed by the member's current (saved) name:

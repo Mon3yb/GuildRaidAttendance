@@ -1719,6 +1719,7 @@ end
 -- seperator
 -----------------------------------------
 function GRA:CreateSeparator(parent, relativeTo, x, y, width ,color)
+	local accent = not color
 	if not color then color = {.5, 1, 0, .7} end
 	if not width then width = parent:GetWidth()-10 end
 	if not x then x = 0 end
@@ -1728,6 +1729,7 @@ function GRA:CreateSeparator(parent, relativeTo, x, y, width ,color)
 	line:SetSize(width, 1)
 	line:SetColorTexture(unpack(color))
 	line:SetPoint("TOPLEFT", relativeTo, "BOTTOMLEFT", x, y)
+	if accent then GRA:RegisterStyled("accentTexture", line, .7) end
 	local shadow = parent:CreateTexture()
 	shadow:SetSize(width, 1)
 	shadow:SetColorTexture(0, 0, 0, 1)
@@ -1813,4 +1815,16 @@ function GRA:CreateResizeGrip(f, getBounds, onResized, onReset)
 	grip:SetScript("OnClick", function() onReset() end)
 
 	return grip
+end
+
+-----------------------------------------
+-- back button (retail fix-up)
+-----------------------------------------
+-- a side panel's header button that goes back to Config: an arrow icon, as the game fonts have no "←"
+function GRA:SetBackButton(b)
+	b:SetText("")
+	b.backIcon = b:CreateTexture(nil, "ARTWORK")
+	b.backIcon:SetAtlas("common-icon-backarrow")
+	b.backIcon:SetSize(12, 12)
+	b.backIcon:SetPoint("CENTER")
 end

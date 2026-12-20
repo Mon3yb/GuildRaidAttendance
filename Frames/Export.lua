@@ -12,21 +12,21 @@ exportFrame:SetToplevel(true)
 gra.exportFrame = exportFrame
 
 local text = exportFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-text:SetText(gra.colors.chartreuse.s .. "Submit a ticket on GitHub, if this doesn't meet your needs.")
+text:SetText(gra.colors.accent.s .. "Submit a ticket on GitHub, if this doesn't meet your needs.")
 text:SetPoint("TOPLEFT", 5, -5)
 
 -----------------------------------------
 -- period
 -----------------------------------------
 local periodText = exportFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-periodText:SetText(gra.colors.chartreuse.s .. L["Period"] .. ": ")
+periodText:SetText(gra.colors.accent.s .. L["Period"] .. ": ")
 periodText:SetPoint("TOPLEFT", 5, -25)
 
 local fromDropDown = GRA:CreateScrollDropDownMenu(exportFrame, 80)
 fromDropDown:SetPoint("TOPLEFT", 50, -21)
 
 local periodToText = exportFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-periodToText:SetText(gra.colors.chartreuse.s .. L["to"])
+periodToText:SetText(gra.colors.accent.s .. L["to"])
 periodToText:SetPoint("LEFT", fromDropDown, "RIGHT", 5, 0)
 periodToText:Hide()
 
@@ -41,7 +41,7 @@ local columns, dateColumns = {}, {}
 local cbs = {}
 
 local columnsText = exportFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-columnsText:SetText(gra.colors.chartreuse.s .. L["Columns"] .. ": ")
+columnsText:SetText(gra.colors.accent.s .. L["Columns"] .. ": ")
 columnsText:SetPoint("TOPLEFT", 5, -50)
 
 -- create cbs
@@ -777,7 +777,7 @@ importHelp:SetJustifyH("LEFT")
 importHelp:SetSpacing(2)
 importHelp:SetPoint("TOPLEFT", 5, -5)
 importHelp:SetPoint("TOPRIGHT", -5, -5)
-importHelp:SetText(gra.colors.chartreuse.s .. L["Paste rows from a spreadsheet (comma, semicolon or tab separated):"] .. "|r\n"
+importHelp:SetText(gra.colors.accent.s .. L["Paste rows from a spreadsheet (comma, semicolon or tab separated):"] .. "|r\n"
     .. "|cffFFD100Date, Name, Status, Note, Join, Leave, Docked, Bench|r\n"
     .. L["A header row with these names may be in any order. Status: present, late, absent, leave, bench. Dates: 18.12.2026 or 2026-12-18. Times: 20:15. Docked: minutes taken off the rate. Members missing from a new raid day count as absent."])
 importHelp:SetWordWrap(true)
@@ -823,7 +823,7 @@ local function Summarize(rows, errors, unknown, warnings)
         s = s .. "\n" .. gra.colors.firebrick.s .. L["Not in roster (%d rows skipped)"]:format(#unknown) .. ":|r " .. table.concat(unknown, ", ")
     end
     if #warnings > 0 then
-        s = s .. "\n" .. gra.colors.chartreuse.s .. L["%d duplicate rows (the last one wins)"]:format(#warnings) .. ":|r " .. ListSome(warnings)
+        s = s .. "\n" .. gra.colors.accent.s .. L["%d duplicate rows (the last one wins)"]:format(#warnings) .. ":|r " .. ListSome(warnings)
     end
     return s
 end
@@ -850,7 +850,7 @@ local function DoImport()
     local created, updated, entries = GRA:ApplyAttendanceImport(parsedRows)
     local msg = L["Imported %d entries: %d new raid days, %d updated."]:format(entries, GRA:Getn(created), GRA:Getn(updated))
     GRA:Print(msg)
-    resultText:SetText(gra.colors.chartreuse.s .. msg)
+    resultText:SetText(gra.colors.accent.s .. msg)
     parsedRows = nil
     importBtn:SetEnabled(false)
     if GRA.ReloadRaidLogsList then GRA:ReloadRaidLogsList() end

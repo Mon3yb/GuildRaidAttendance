@@ -277,6 +277,30 @@ skins.checkbox = function(cb)
 	cb:SetDisabledCheckedTexture(disabled)
 end
 
+-- textures coloured with the accent (separators, progress bars)
+skins.accentTexture = function(t, alpha)
+	t:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], alpha or 1)
+end
+
+-- Labels written before the style was known carry the green escape; make them gold. Texts written
+-- later use gra.colors.accent, which is gold by then.
+local GREEN_ESCAPE = "|c[fF][fF]80[fF][fF]00"
+local GOLD_ESCAPE = "|cFFFFD100"
+
+local function RecolorLabels(frame)
+	for _, region in ipairs({frame:GetRegions()}) do
+		if region:GetObjectType() == "FontString" then
+			local text = region:GetText()
+			if text and text:find(GREEN_ESCAPE) then
+				region:SetText((text:gsub(GREEN_ESCAPE, GOLD_ESCAPE)))
+			end
+		end
+	end
+	for _, child in ipairs({frame:GetChildren()}) do
+		RecolorLabels(child)
+	end
+end
+
 skins.dropdownButton = function(b)
 	b:SetNormalAtlas("common-dropdown-a-button")
 	b:SetPushedAtlas("common-dropdown-a-button-pressed")
@@ -288,7 +312,8 @@ end
 -----------------------------------------
 -- register / apply
 -----------------------------------------
--- kind: panel, popup, tooltip, window, button (buttonColor, width, height), checkbox, dropdownButton
+-- kind: panel, popup, tooltip, window, button (buttonColor, width, height), checkbox, dropdownButton,
+-- accentTexture (alpha)
 function GRA:RegisterStyled(kind, widget, ...)
 	if pending then
 		pending[#pending + 1] = {kind, widget, {...}}
@@ -311,8 +336,12 @@ function GRA:ApplyStyle(style)
 	pending = nil
 	if current ~= "blizzard" then return end
 	ApplyFontColors()
+	gra.colors.accent = {s = GOLD_ESCAPE, t = {GOLD[1], GOLD[2], GOLD[3], 1}}
 	for _, p in ipairs(list) do
 		local ok, err = pcall(skins[p[1]], p[2], unpack(p[3]))
 		if not ok then GRA:Debug("|cffff3030Style:|r " .. tostring(err)) end
+	end
+	for _, p in ipairs(list) do
+		if p[1] == "window" then pcall(RecolorLabels, p[2]) end
 	end
 end

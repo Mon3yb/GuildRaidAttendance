@@ -86,6 +86,8 @@ gra.colors = {
 	firebrick = {s = "|cFFFF3030", t = {1, .19, .19, .7}, tf = {1, .19, .19}},
 	skyblue = {s = "|cFF00CCFF", t = {0, .8, 1, 1}, tf = {0, .8, 1}},
 	chartreuse = {s = "|cFF80FF00", t = {.5, 1, 0, 1}},
+	-- labels and highlights: chartreuse, Blizzard gold in the Blizzard style (Widgets/Style.lua)
+	accent = {s = "|cFF80FF00", t = {.5, 1, 0, 1}},
 }
 
 -----------------------------------------
