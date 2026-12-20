@@ -91,7 +91,7 @@ local function CreateRaidLogsArchiveFrame(parent)
 
     -- archive to
 	local archiveToSection = raidLogsArchiveFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-	archiveToSection:SetText("|cff80FF00"..L["Archive To"].."|r")
+	archiveToSection:SetText(gra.colors.accent.s ..L["Archive To"].."|r")
 	archiveToSection:SetPoint("TOPLEFT", 5, -20)
     GRA:CreateSeparator(raidLogsArchiveFrame, archiveToSection)
     

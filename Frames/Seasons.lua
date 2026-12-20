@@ -7,13 +7,11 @@ local L = select(2, ...).L
 local seasonsFrame = GRA:CreateFrame(L["Seasons"], "GRA_SeasonsFrame", gra.mainFrame, 151, gra.mainFrame:GetHeight())
 gra.seasonsFrame = seasonsFrame
 seasonsFrame:SetPoint("TOPLEFT", gra.mainFrame, "TOPRIGHT", 2, 0)
-seasonsFrame.header.closeBtn:SetText("←")
-local fontName = seasonsFrame.header.closeBtn:GetFontString():GetFont()
-seasonsFrame.header.closeBtn:GetFontString():SetFont(fontName, 11, "")
+GRA:SetBackButton(seasonsFrame.header.closeBtn) -- back to Config
 seasonsFrame.header.closeBtn:SetScript("OnClick", function() seasonsFrame:Hide() gra.configFrame:Show() end)
 
 local currentSection = seasonsFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-currentSection:SetText("|cff80FF00" .. L["Current Season"] .. "|r")
+currentSection:SetText(gra.colors.accent.s .. L["Current Season"] .. "|r")
 currentSection:SetPoint("TOPLEFT", 5, -5)
 GRA:CreateSeparator(seasonsFrame, currentSection)
 
@@ -23,7 +21,7 @@ currentText:SetPoint("TOPLEFT", currentSection, 0, -20)
 currentText:SetWidth(seasonsFrame:GetWidth() - 10)
 
 local datesSection = seasonsFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-datesSection:SetText("|cff80FF00" .. L["Start Dates"] .. "|r")
+datesSection:SetText(gra.colors.accent.s .. L["Start Dates"] .. "|r")
 datesSection:SetPoint("TOPLEFT", 5, -60)
 GRA:CreateSeparator(seasonsFrame, datesSection)
 
@@ -105,7 +103,7 @@ local function Refresh()
 	for i = 1, math.min(#ids, MAX_ROWS) do
 		local row = GetRow(i)
 		row.seasonID = ids[i]
-		row.label:SetText(L["Season"] .. " " .. ids[i] .. (ids[i] == current and " |cff80FF00*|r" or ""))
+		row.label:SetText(L["Season"] .. " " .. ids[i] .. (ids[i] == current and " " .. gra.colors.accent.s .. "*|r" or ""))
 		row.eb:SetText(GRA:FormatSeasonDate(seasons[ids[i]]))
 		row.eb:ClearFocus()
 		row.value:SetText("|cff0080FF" .. GRA:FormatSeasonDate(seasons[ids[i]]))

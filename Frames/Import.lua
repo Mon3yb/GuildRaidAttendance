@@ -5,9 +5,7 @@ local LGN = LibStub:GetLibrary("LibGuildNotes")
 local importFrame = GRA:CreateFrame(L["Import"], "GRA_ImportFrame", gra.mainFrame, 151, gra.mainFrame:GetHeight())
 gra.importFrame = importFrame
 importFrame:SetPoint("TOPLEFT", gra.mainFrame, "TOPRIGHT", 2, 0)
-importFrame.header.closeBtn:SetText("←")
-local fontName = importFrame.header.closeBtn:GetFontString():GetFont()
-importFrame.header.closeBtn:GetFontString():SetFont(fontName, 11)
+GRA:SetBackButton(importFrame.header.closeBtn) -- back to Config
 importFrame.header.closeBtn:SetScript("OnClick", function() importFrame:Hide() gra.configFrame:Show() end)
 
 -------------------------------------------------
@@ -95,7 +93,7 @@ rankText:SetPoint("TOPLEFT", 5, -3)
 rankText:SetJustifyH("LEFT")
 rankText:SetWidth(guildFrame:GetWidth()-14)
 rankText:SetWordWrap(false)
-rankText:SetText("|cff80FF00"..L["Guild Rank:"])
+rankText:SetText(gra.colors.accent.s ..L["Guild Rank:"])
 
 -- dropdown
 local rankDropDown = GRA:CreateDropDownMenu(guildFrame, guildFrame:GetWidth()-10)

@@ -112,7 +112,7 @@ switchTo:SetPoint("BOTTOMLEFT", switchBtn, "TOPLEFT", 0, 5)
 -- show/hide
 -----------------------------------------
 profilesFrame:SetScript("OnShow", function()
-    currentProfile:SetText(gra.colors.chartreuse.s .. L["Current Profile: "] .. gra.colors.firebrick.s .. (GRA_Variables["useAccountProfile"] and L["Account"] or L["Character"]))
+    currentProfile:SetText(gra.colors.accent.s .. L["Current Profile: "] .. gra.colors.firebrick.s .. (GRA_Variables["useAccountProfile"] and L["Account"] or L["Character"]))
     profileToSwitchTo = gra.colors.firebrick.s .. (GRA_Variables["useAccountProfile"] and L["Character"] or L["Account"]) .. "|r"
     switchTo:SetText(L["Switch to %s profile"]:format(profileToSwitchTo))
 end)

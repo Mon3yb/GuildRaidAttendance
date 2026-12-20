@@ -86,6 +86,8 @@ gra.colors = {
 	firebrick = {s = "|cFFFF3030", t = {1, .19, .19, .7}, tf = {1, .19, .19}},
 	skyblue = {s = "|cFF00CCFF", t = {0, .8, 1, 1}, tf = {0, .8, 1}},
 	chartreuse = {s = "|cFF80FF00", t = {.5, 1, 0, 1}},
+	-- labels and highlights: chartreuse, Blizzard gold in the Blizzard style (Widgets/Style.lua)
+	accent = {s = "|cFF80FF00", t = {.5, 1, 0, 1}},
 }
 
 -----------------------------------------
@@ -137,13 +139,91 @@ gra.size = gra.sizes.normal
 -----------------------------------------
 GRA_FORCE_ENGLISH = false
 -----------------------------------------
-local font = "Interface\\AddOns\\GuildRaidAttendance\\Media\\Fonts\\calibrib.ttf"
-local useGameFont = false
-if GetLocale() == "zhCN" or GetLocale() == "zhTW" or GetLocale() == "koKR" then
-	useGameFont = true
+-- All text uses one of the game's own fonts. Two choices follow the game's font objects (the UI and
+-- the chat font): UI addons such as Details or EllesmereUI often replace those with their own font, and
+-- these choices then follow it. The others name the game's font files, which no addon can change; they
+-- are offered for the alphabets they cover (none on Chinese and Korean clients, whose files differ).
+-- GRA_A_Variables["font"]: key of gra.gameFonts, GRA_A_Variables["fontSizeOffset"]: -2..3
+gra.gameFonts = {
+	{key = "ui", label = "UI font (addons)", object = "GameFontNormal"},
+	{key = "chat", label = "Chat font (addons)", object = "ChatFontNormal"},
+}
+do
+	local locale = GetLocale()
+	local files
+	if locale == "ruRU" then
+		files = {
+			{"friz", "Friz Quadrata", "Fonts\\FRIZQT___CYR.TTF"},
+			{"arialn", "Arial Narrow", "Fonts\\ARIALN.TTF"},
+			{"morpheus", "Morpheus", "Fonts\\MORPHEUS_CYR.TTF"},
+			{"skurri", "Skurri", "Fonts\\SKURRI_CYR.TTF"},
+		}
+	elseif locale ~= "zhCN" and locale ~= "zhTW" and locale ~= "koKR" then
+		files = {
+			{"friz", "Friz Quadrata", "Fonts\\FRIZQT__.TTF"},
+			{"arialn", "Arial Narrow", "Fonts\\ARIALN.TTF"},
+			{"morpheus", "Morpheus", "Fonts\\MORPHEUS.TTF"},
+			{"skurri", "Skurri", "Fonts\\skurri.ttf"},
+		}
+	end
+	for _, f in ipairs(files or {}) do
+		table.insert(gra.gameFonts, {key = f[1], label = f[2], file = f[3]})
+	end
+end
+gra.DEFAULT_FONT = "ui"
+
+-- keys saved by the first test builds (font object names)
+local OLD_FONT_KEYS = {
+	GameFontNormal = "ui", ChatFontNormal = "chat", Fancy16Font = "morpheus",
+	NumberFontNormal = "ui", QuestFont = "ui", SystemFont_Med1 = "ui",
+}
+function GRA:NormalizeFontKey(key)
+	key = OLD_FONT_KEYS[key] or key
+	for _, f in ipairs(gra.gameFonts) do
+		if f.key == key then return key end
+	end
+	return gra.DEFAULT_FONT
 end
 
--- tooltip
+-- font file of a gra.gameFonts key; falls back to the game's UI font
+function GRA:GetFontFile(key)
+	for _, f in ipairs(gra.gameFonts) do
+		if f.key == key then
+			if f.file then return f.file end
+			local fontObject = _G[f.object]
+			local file = fontObject and fontObject.GetFont and fontObject:GetFont()
+			if file then return file end
+		end
+	end
+	return (GameFontNormal:GetFont())
+end
+
+-- {name, size offset from gra.size.fontSize, flags, r, g, b, justifyH}
+local fontObjects = {
+	{"GRA_FONT_TEXT", 0, "", 1, 1, 1, "LEFT"},
+	{"GRA_FONT_TEXT2", 1, "", 1, 1, 1, "LEFT"},
+	{"GRA_FONT_TEXT3", 2, "", .5, .9, 0, "LEFT"},
+	{"GRA_FONT_SMALL", 0, "", 1, 1, 1, "CENTER"},                 -- small button
+	{"GRA_FONT_SMALL_DISABLED", 0, "", .4, .4, .4, "CENTER"},
+	{"GRA_FONT_SMALL_GOLD", 0, "", 1, .82, 0, "CENTER"},          -- button text, Blizzard style
+	{"GRA_FONT_NORMAL", 2, "", .5, 1, 0, "CENTER"},               -- header
+	{"GRA_FONT_TITLE", 2, "", .5, 1, 0, "CENTER"},
+	{"GRA_FONT_BUTTON", 4, "", 1, 1, 1, "CENTER"},                -- large button
+	{"GRA_FONT_GRID", 0, "", 1, 1, 1, "CENTER"},                  -- grid text
+	{"GRA_FONT_PIXEL", -3, "OUTLINE", 1, 1, 1, "CENTER"},         -- progress bars, TRACK button
+}
+
+local startFile = GameFontNormal:GetFont()
+for _, def in ipairs(fontObjects) do
+	local f = CreateFont(def[1])
+	f:SetFont(startFile, 11 + def[2], def[3])
+	f:SetTextColor(def[4], def[5], def[6], 1)
+	f:SetShadowColor(0, 0, 0)
+	f:SetShadowOffset(1, -1)
+	f:SetJustifyH(def[7])
+end
+
+-- tooltip: always the tooltip font, only the size follows
 local font_tooltip_normal = CreateFont("GRA_FONT_TOOLTIP_NORMAL")
 font_tooltip_normal:SetFont(GameTooltipText:GetFont(), 13, "")
 font_tooltip_normal:SetTextColor(1, 1, 1, 1)
@@ -160,112 +240,16 @@ font_tooltip_small:SetShadowOffset(1, -1)
 font_tooltip_small:SetJustifyH("LEFT")
 font_tooltip_small:SetJustifyV("MIDDLE")
 
--- text
-local font_text = CreateFont("GRA_FONT_TEXT")
-font_text:SetFont(useGameFont and GameFontNormal:GetFont() or font, 11, "")
-font_text:SetTextColor(1, 1, 1, 1)
-font_text:SetShadowColor(0, 0, 0)
-font_text:SetShadowOffset(1, -1)
-font_text:SetJustifyH("LEFT")
-
-local font_text2 = CreateFont("GRA_FONT_TEXT2")
-font_text2:SetFont(useGameFont and GameFontNormal:GetFont() or font, 12, "")
-font_text2:SetTextColor(1, 1, 1, 1)
-font_text2:SetShadowColor(0, 0, 0)
-font_text2:SetShadowOffset(1, -1)
-font_text2:SetJustifyH("LEFT")
-
-local font_text3 = CreateFont("GRA_FONT_TEXT3")
-font_text3:SetFont(useGameFont and GameFontNormal:GetFont() or font, 13, "")
-font_text3:SetTextColor(.5, .9, 0, 1)
-font_text3:SetShadowColor(0, 0, 0)
-font_text3:SetShadowOffset(1, -1)
-font_text3:SetJustifyH("LEFT")
-
--- small button
-local font_small = CreateFont("GRA_FONT_SMALL")
-font_small:SetFont((useGameFont and not GRA_FORCE_ENGLISH) and GameFontNormal:GetFont() or font, 11, "")
-font_small:SetTextColor(1, 1, 1, 1)
-font_small:SetShadowColor(0, 0, 0)
-font_small:SetShadowOffset(1, -1)
-font_small:SetJustifyH("CENTER")
-
-local font_small_disabled = CreateFont("GRA_FONT_SMALL_DISABLED")
-font_small_disabled:SetFont((useGameFont and not GRA_FORCE_ENGLISH) and GameFontNormal:GetFont() or font, 11, "")
-font_small_disabled:SetTextColor(.4, .4, .4, 1)
-font_small_disabled:SetShadowColor(0, 0, 0)
-font_small_disabled:SetShadowOffset(1, -1)
-font_small_disabled:SetJustifyH("CENTER")
-
--- header
-local font_normal = CreateFont("GRA_FONT_NORMAL")
-font_normal:SetFont((useGameFont and not GRA_FORCE_ENGLISH) and GameFontNormal:GetFont() or font, 13, "")
-font_normal:SetTextColor(.5, 1, 0, 1)
-font_normal:SetShadowColor(0, 0, 0)
-font_normal:SetShadowOffset(1, -1)
-font_normal:SetJustifyH("CENTER")
-
-local font_title = CreateFont("GRA_FONT_TITLE")
-font_title:SetFont(font, 13, "")
-font_title:SetTextColor(.5, 1, 0, 1)
-font_title:SetShadowColor(0, 0, 0)
-font_title:SetShadowOffset(1, -1)
-font_title:SetJustifyH("CENTER")
-
--- large button
-local font_large_button = CreateFont("GRA_FONT_BUTTON")
-font_large_button:SetFont(font, 15, "")
-font_large_button:SetTextColor(1, 1, 1, 1)
-font_large_button:SetShadowColor(0, 0, 0)
-font_large_button:SetShadowOffset(1, -1)
-font_large_button:SetJustifyH("CENTER")
-
--- grid text
-local font_grid = CreateFont("GRA_FONT_GRID")
-font_grid:SetFont(font, 11, "")
-font_grid:SetTextColor(1, 1, 1, 1)
-font_grid:SetShadowColor(0, 0, 0)
-font_grid:SetShadowOffset(1, -1)
-font_grid:SetJustifyH("CENTER")
-
-local font_pixel = CreateFont("GRA_FONT_PIXEL")
-font_pixel:SetFont("Interface\\AddOns\\GuildRaidAttendance\\Media\\Fonts\\SWF!T___.TTF", 6, "MONOCHROME")
-font_pixel:SetTextColor(1, 1, 1, 1)
-font_pixel:SetShadowColor(0, 0, 0)
-font_pixel:SetShadowOffset(1, -1)
-font_pixel:SetJustifyH("CENTER")
-
--- loot frame ilvl
--- local font_loot = CreateFont("GRA_FONT_LOOT")
--- font_loot:SetFont(font, 10, "OUTLINE")
--- font_loot:SetJustifyH("CENTER")
-
--- force update font!!!
+-- Applies the chosen font and size to every GRA font object. Font strings that inherit
+-- them change at once, so this needs no reload.
 function GRA:UpdateFont()
-	-- update font & fontsize
-	if GRA_A_Variables["useGameFont"] then
-		GRA_FONT_SMALL:SetFont(GameFontNormal:GetFont(), gra.size.fontSize, "")
-		GRA_FONT_SMALL_DISABLED:SetFont(GameFontNormal:GetFont(), gra.size.fontSize, "")
-		GRA_FONT_NORMAL:SetFont(GameFontNormal:GetFont(), gra.size.fontSize+2, "")
-		GRA_FONT_TEXT:SetFont(GameFontNormal:GetFont(), gra.size.fontSize, "")
-		GRA_FONT_TEXT2:SetFont(GameFontNormal:GetFont(), gra.size.fontSize+1, "")
-		GRA_FONT_TEXT3:SetFont(GameFontNormal:GetFont(), gra.size.fontSize+2, "")
-		GRA_FONT_TITLE:SetFont(GameFontNormal:GetFont(), gra.size.fontSize+2, "")
-		GRA_FONT_GRID:SetFont(GameFontNormal:GetFont(), gra.size.fontSize, "")
-	else
-		GRA_FONT_TOOLTIP_NORMAL:SetFont(GRA_FONT_TOOLTIP_NORMAL:GetFont(), gra.size.fontSize+2, "")
-		GRA_FONT_TOOLTIP_SMALL:SetFont(GRA_FONT_TOOLTIP_SMALL:GetFont(), gra.size.fontSize, "")
-		GRA_FONT_SMALL:SetFont(GRA_FONT_SMALL:GetFont(), gra.size.fontSize, "")
-		GRA_FONT_SMALL_DISABLED:SetFont(GRA_FONT_SMALL_DISABLED:GetFont(), gra.size.fontSize, "")
-		GRA_FONT_NORMAL:SetFont(GRA_FONT_NORMAL:GetFont(), gra.size.fontSize+2, "")
-		GRA_FONT_TEXT:SetFont(GRA_FONT_TEXT:GetFont(), gra.size.fontSize, "")
-		GRA_FONT_TEXT2:SetFont(GRA_FONT_TEXT2:GetFont(), gra.size.fontSize+1, "")
-		GRA_FONT_TEXT3:SetFont(GRA_FONT_TEXT3:GetFont(), gra.size.fontSize+2, "")
-		GRA_FONT_TITLE:SetFont(GRA_FONT_TITLE:GetFont(), gra.size.fontSize+2, "")
-		GRA_FONT_BUTTON:SetFont(GRA_FONT_BUTTON:GetFont(), gra.size.fontSize+4, "")
-		GRA_FONT_GRID:SetFont(GRA_FONT_GRID:GetFont(), gra.size.fontSize, "")
-		GRA_FONT_PIXEL:SetFont(GRA_FONT_PIXEL:GetFont(), gra.size.fontSize-5, "MONOCHROME")
+	local file = GRA:GetFontFile(GRA_A_Variables and GRA_A_Variables["font"])
+	local base = gra.size.fontSize + (GRA_A_Variables and GRA_A_Variables["fontSizeOffset"] or 0)
+	for _, def in ipairs(fontObjects) do
+		_G[def[1]]:SetFont(file, math.max(base + def[2], 6), def[3])
 	end
+	GRA_FONT_TOOLTIP_NORMAL:SetFont(GRA_FONT_TOOLTIP_NORMAL:GetFont(), base + 2, "")
+	GRA_FONT_TOOLTIP_SMALL:SetFont(GRA_FONT_TOOLTIP_SMALL:GetFont(), base, "")
 end
 
 -----------------------------------------
@@ -327,6 +311,20 @@ function frame:ADDON_LOADED(arg1)
 		
 		-- what's new in current version
 		if type(GRA_A_Variables["whatsNewViewed"]) ~= "string" then GRA_A_Variables["whatsNewViewed"] = "" end
+
+		-- font (the bundled fonts and the "useGameFont" option are gone)
+		GRA_A_Variables["useGameFont"] = nil
+		GRA_A_Variables["font"] = GRA:NormalizeFontKey(GRA_A_Variables["font"])
+		if type(GRA_A_Variables["fontSizeOffset"]) ~= "number" then GRA_A_Variables["fontSizeOffset"] = 0 end
+
+		-- look: modern or blizzard (Widgets/Style.lua), applied once; a change needs a /reload
+		if GRA_A_Variables["style"] ~= "blizzard" then GRA_A_Variables["style"] = "modern" end
+		if type(GRA_A_Variables["styleBackground"]) ~= "string" then GRA_A_Variables["styleBackground"] = gra.DEFAULT_STYLE_BACKGROUND end
+		if type(GRA_A_Variables["styleBackgroundDim"]) ~= "number" then GRA_A_Variables["styleBackgroundDim"] = 0 end
+		GRA:ApplyStyle(GRA_A_Variables["style"])
+
+		-- window size, set by dragging the corner of the main window (Frames/Main.lua)
+		if type(GRA_A_Variables["frameSize"]) ~= "table" then GRA_A_Variables["frameSize"] = {} end
 
 		-- scale
 		if type(GRA_A_Variables["scaleFactor"]) ~= "number" then GRA_A_Variables["scaleFactor"] = 1 end
@@ -447,6 +445,7 @@ function SlashCmdList.GUILDRAIDATTENDANCE(msg, editbox)
 		gra.mainFrame:Show()
 	elseif command == "resetscale" then
 		GRA_A_Variables["scaleFactor"] = 1
+		GRA_A_Variables["frameSize"] = {}
 		GRA:SetScale(1)
 		gra.mainFrame:Hide()
 		gra.mainFrame:ClearAllPoints()

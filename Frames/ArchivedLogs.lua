@@ -40,9 +40,9 @@ titleFrame:SetPoint("BOTTOMRIGHT", archivedLogsFrame, "TOPRIGHT", 0, -16)
 local titleText = titleFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
 titleText:SetPoint("LEFT", 5, 0)
 local function UpdateTitleText(d)
-	titleText:SetText(gra.colors.chartreuse.s .. L["Raids: "] .. "|r" .. GRA:Getn(_G[GRA_R_Archived][selectedArchiveName])
-		.. "    |cff80FF00" .. L["Current: "] .. "|r" .. GRA:FormatDate(d)
-		.. "    |cff80FF00" .. L["Raid Hours"] .. ":|r " .. GRA:SecondsToTime(_G[GRA_R_Archived][selectedArchiveName][d]["startTime"]) .. " - " ..  GRA:SecondsToTime(_G[GRA_R_Archived][selectedArchiveName][d]["endTime"]))
+	titleText:SetText(gra.colors.accent.s .. L["Raids: "] .. "|r" .. GRA:Getn(_G[GRA_R_Archived][selectedArchiveName])
+		.. "    " .. gra.colors.accent.s .. L["Current: "] .. "|r" .. GRA:FormatDate(d)
+		.. "    " .. gra.colors.accent.s .. L["Raid Hours"] .. ":|r " .. GRA:SecondsToTime(_G[GRA_R_Archived][selectedArchiveName][d]["startTime"]) .. " - " ..  GRA:SecondsToTime(_G[GRA_R_Archived][selectedArchiveName][d]["endTime"]))
 end
 
 -----------------------------------------
@@ -279,12 +279,12 @@ summaryTab.func = function(d)
 	end
 
 	if t["note"] and t["note"] ~= "" then
-		noteFrame.text:SetText(gra.colors.chartreuse.s .. L["Note"] .. ": |r" .. GetNote(t["note"]))
+		noteFrame.text:SetText(gra.colors.accent.s .. L["Note"] .. ": |r" .. GetNote(t["note"]))
 	else
-		noteFrame.text:SetText(gra.colors.chartreuse.s .. L["Note"] .. ": |r" .. gra.colors.grey.s .. L["Right-click to edit. Characters in [square brackets] will be shown in red color."])
+		noteFrame.text:SetText(gra.colors.accent.s .. L["Note"] .. ": |r" .. gra.colors.grey.s .. L["Right-click to edit. Characters in [square brackets] will be shown in red color."])
 	end
-	attendeesFrame.text:SetText(gra.colors.chartreuse.s .. L["Attendees"] .. "(" .. GRA:Getn(attendees) .. "): " .. attendeesString)
-	absenteesFrame.text:SetText(gra.colors.chartreuse.s .. L["Absentees"] .. "(" .. GRA:Getn(absentees) .. "): " .. absenteesString)
+	attendeesFrame.text:SetText(gra.colors.accent.s .. L["Attendees"] .. "(" .. GRA:Getn(attendees) .. "): " .. attendeesString)
+	absenteesFrame.text:SetText(gra.colors.accent.s .. L["Absentees"] .. "(" .. GRA:Getn(absentees) .. "): " .. absenteesString)
 
 	wipe(attendees)
 	wipe(absentees)
@@ -463,7 +463,7 @@ end
 local init, updateRequired = false, nil
 archivedLogsFrame:SetScript("OnShow", function()
 	LPP:PixelPerfectPoint(gra.mainFrame)
-	gra.mainFrame:SetWidth(gra.size.archivedLogsFrame[1])
+	gra.mainFrame:SetWidth(GRA:GetFrameSize("archivedLogs") or gra.size.archivedLogsFrame[1])
 
 	-- TODO: move it!
 	local items = {}
@@ -518,3 +518,13 @@ end)
 -- 		end
 -- 	end
 -- end)
+
+-- window size (retail fix-up): the view stretches with the main window
+gra.resizeViews["archivedLogs"] = {
+	frame = archivedLogsFrame,
+	minWidth = function() return gra.size.archivedLogsFrame[1] end,
+	onResized = function(width)
+		GRA:SetFrameSize("archivedLogs", width > gra.size.archivedLogsFrame[1] and width or nil)
+	end,
+	onReset = function() gra.mainFrame:SetWidth(gra.size.archivedLogsFrame[1]) end,
+}

@@ -36,9 +36,9 @@ titleFrame:SetPoint("BOTTOMRIGHT", raidLogsFrame, "TOPRIGHT", 0, -16)
 local titleText = titleFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
 titleText:SetPoint("LEFT", 5, 0)
 local function UpdateTitleText(d)
-	titleText:SetText(gra.colors.chartreuse.s .. L["Raids: "] .. "|r" .. GRA:Getn(_G[GRA_R_RaidLogs])
-		.. "    |cff80FF00" .. L["Current: "] .. "|r" .. GRA:FormatDate(d)
-		.. "    |cff80FF00" .. L["Raid Hours"] .. ":|r " .. GRA:GetRaidStartTime(d) .. " - " ..  GRA:GetRaidEndTime(d))
+	titleText:SetText(gra.colors.accent.s .. L["Raids: "] .. "|r" .. GRA:Getn(_G[GRA_R_RaidLogs])
+		.. "    " .. gra.colors.accent.s .. L["Current: "] .. "|r" .. GRA:FormatDate(d)
+		.. "    " .. gra.colors.accent.s .. L["Raid Hours"] .. ":|r " .. GRA:GetRaidStartTime(d) .. " - " ..  GRA:GetRaidEndTime(d))
 end
 
 -----------------------------------------
@@ -153,11 +153,11 @@ noteFrame.editBox:SetScript("OnEnterPressed", function(self)
 	local note = self:GetText()
 	if note == "" then
 		_G[GRA_R_RaidLogs][d]["note"] = nil
-		noteFrame.text:SetText(gra.colors.chartreuse.s .. L["Note"] .. ": |r" .. gra.colors.grey.s .. L["Right-click to edit. Characters in [square brackets] will be shown in red color."])
+		noteFrame.text:SetText(gra.colors.accent.s .. L["Note"] .. ": |r" .. gra.colors.grey.s .. L["Right-click to edit. Characters in [square brackets] will be shown in red color."])
 		dates[d]:SetText(GRA:FormatDate(d))
 	else
 		_G[GRA_R_RaidLogs][d]["note"] = note
-		noteFrame.text:SetText(gra.colors.chartreuse.s .. L["Note"] .. ": |r" .. GetNote(d))
+		noteFrame.text:SetText(gra.colors.accent.s .. L["Note"] .. ": |r" .. GetNote(d))
 		dates[d]:SetText(GRA:FormatDate(d) .. " " .. GetNote(d))
 	end
 	self:Hide()
@@ -356,12 +356,12 @@ summaryTab.func = function(d)
 	end
 
 	if t["note"] and t["note"] ~= "" then
-		noteFrame.text:SetText(gra.colors.chartreuse.s .. L["Note"] .. ": |r" .. GetNote(d))
+		noteFrame.text:SetText(gra.colors.accent.s .. L["Note"] .. ": |r" .. GetNote(d))
 	else
-		noteFrame.text:SetText(gra.colors.chartreuse.s .. L["Note"] .. ": |r" .. gra.colors.grey.s .. L["Right-click to edit. Characters in [square brackets] will be shown in red color."])
+		noteFrame.text:SetText(gra.colors.accent.s .. L["Note"] .. ": |r" .. gra.colors.grey.s .. L["Right-click to edit. Characters in [square brackets] will be shown in red color."])
 	end
-	attendeesFrame.text:SetText(gra.colors.chartreuse.s .. L["Attendees"] .. "(" .. GRA:Getn(attendees) .. "): " .. attendeesString)
-	absenteesFrame.text:SetText(gra.colors.chartreuse.s .. L["Absentees"] .. "(" .. GRA:Getn(absentees) .. "): " .. absenteesString)
+	attendeesFrame.text:SetText(gra.colors.accent.s .. L["Attendees"] .. "(" .. GRA:Getn(attendees) .. "): " .. attendeesString)
+	absenteesFrame.text:SetText(gra.colors.accent.s .. L["Absentees"] .. "(" .. GRA:Getn(absentees) .. "): " .. absenteesString)
 
 	wipe(attendees)
 	wipe(absentees)
@@ -553,7 +553,7 @@ end
 local init, updateRequired, listDirty = false, nil, false
 raidLogsFrame:SetScript("OnShow", function()
 	LPP:PixelPerfectPoint(gra.mainFrame)
-	gra.mainFrame:SetWidth(gra.size.raidLogsFrame[1])
+	gra.mainFrame:SetWidth(GRA:GetFrameSize("raidLogs") or gra.size.raidLogsFrame[1])
 
 	if listDirty then
 		init = true
@@ -667,7 +667,7 @@ GRA:RegisterEvent("GRA_RN_UPDATE", "RaidLogsFrame_RaidNoteUpdate", function(d)
 	-- if current then update
 	if d == sortedDates[selected] then
 		if currentTab == "summary" then
-			noteFrame.text:SetText(gra.colors.chartreuse.s .. L["Note"] .. ": |r" .. GetNote(d))
+			noteFrame.text:SetText(gra.colors.accent.s .. L["Note"] .. ": |r" .. GetNote(d))
 		end
 	end
 end)
@@ -746,3 +746,13 @@ function raidLogsFrame:Resize()
 	-- detailsFrame:SetPoint("BOTTOMRIGHT", 0, gra.size.raidLogsFrame_list[2])
 	-- detailsFrame.scrollFrame:SetScrollStep(gra.size.height+5)
 end
+
+-- window size (retail fix-up): the view stretches with the main window
+gra.resizeViews["raidLogs"] = {
+	frame = raidLogsFrame,
+	minWidth = function() return gra.size.raidLogsFrame[1] end,
+	onResized = function(width)
+		GRA:SetFrameSize("raidLogs", width > gra.size.raidLogsFrame[1] and width or nil)
+	end,
+	onReset = function() gra.mainFrame:SetWidth(gra.size.raidLogsFrame[1]) end,
+}

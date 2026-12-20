@@ -15,6 +15,7 @@ function GRA:CreateTooltip(name)
     -- tooltip:SetClampedToScreen(true)
     LPP:PixelPerfectScale(tooltip)
     tooltip:SetOwner(UIParent, "ANCHOR_NONE")
+    GRA:RegisterStyled("tooltip", tooltip)
 
     -- Allow tooltip SetX() methods to dynamically add new lines based on these
     -- tooltip:AddFontStrings(
@@ -54,6 +55,7 @@ local function CreateShoppingTooltip(name)
 	tooltip:SetBackdropBorderColor(0, 0, 0, 1)
     LPP:PixelPerfectScale(tooltip)
     tooltip:SetOwner(UIParent, "ANCHOR_NONE")
+    GRA:RegisterStyled("tooltip", tooltip)
 
     tooltip:SetScript("OnTooltipCleared", function()
         -- reset border color

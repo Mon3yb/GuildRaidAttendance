@@ -81,6 +81,34 @@ Base: tag `r97-release` (commit 6ee71d1, Jan 2021, Shadowlands 9.0.2). The later
   gold) and a gold line where a month starts show where you are; today's date is green. The date box jumps to a
   date, and **This week** (or right-click on the date box) goes back. Days with a raid log that are not raid days
   now get a column too. The season start no longer decides the first column. Costs about one row of height.
+- Unreleased: all text uses one of the **game's own fonts**, picked from a dropdown on the Appearance page: the UI or
+  chat font object (they follow UI addons such as Details or EllesmereUI, which replace the game's font objects;
+  in game 2026-12-20 Details had set Expressway on GameFontNormal and Fancy16Font), or the game's font files
+  Friz Quadrata, Arial Narrow, Morpheus, Skurri (Cyrillic files on ruRU, none on zhCN/zhTW/koKR), with a font
+  size dropdown (-2 to +3). Changes apply at once. The bundled Calibri and SWF!T pixel fonts and the
+  "Use Game Font" option are gone (download about 0.9 MB smaller).
+- Unreleased: the main window is **resizable**: drag the grip in its bottom-right corner, right-click it to reset
+  (`/gra resetscale` resets size too). The height is shared by all views (side panels follow it). On the attendance
+  sheet the width sets the number of date columns (at least 4) and the window snaps to fit them when you let go;
+  Raid Logs and Archived Logs keep their own width; the calendar and minimal mode keep a fixed width. Sizes are in
+  unscaled units, so Frame Scale still scales the whole window. The date columns follow the width while dragging. A scale
+  change that makes the window bigger than the screen resets its size and centres it.
+- Unreleased: **sheet cells are lighter**. With a wide window (about 45 date columns x 32 members) the game
+  stopped drawing the sheet's rows: they existed, were shown and placed right, but nothing was drawn (in game
+  2026-12-20; hiding the cells after the 20th brought the grid back). Each date cell was a button with a 9-piece
+  backdrop and a font string; now it is one colour texture, marks are made when first needed, and the grid lines
+  are one texture per column (`UpdateColumnLines`) and per alt line. Rows are anchored to the left edge.
+- Unreleased: two **styles**, chosen on the Appearance page (needs a reload): Modern (the flat look) and
+  Blizzard (the game's metal frame border with rock background, red buttons, minimal checkboxes, dropdown buttons,
+  close button and tooltip border; gold instead of green accents). `Widgets/Style.lua`: widgets register as they
+  are built and the style is applied at ADDON_LOADED. Lists, rows and sheet cells stay flat in both. The Blizzard style's window background
+  is chosen on the Appearance page (rock, stone, wood, bank, dark) with a darkening
+  overlay (0-80%); both change at once.
+- Unreleased: **Escape** closes the GRA windows. Unused media removed (refresh arrows, role icons, old logos,
+  old minimap icon, six help screenshots of removed pages).
+- Unreleased: the **Send** window has the Blizzard look, can be dragged (the spot is kept until a reload) and has
+  bigger buttons. Its "Raid logs" row lists every raid log (newest first) to tick; the dates selected in Raid Logs
+  are ticked, or else the newest 4.
 
 ## Testing
 Mock-client load test (`harness/` in the project files folder): loads every file in TOC order

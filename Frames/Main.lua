@@ -160,6 +160,7 @@ end)
 -- track button, change text and color OnClick
 local trackBtn = GRA:CreateButton(gra.mainFrame.header, "TRACK", nil, {60, 22}, "GRA_FONT_PIXEL")
 trackBtn:SetPoint("LEFT", gra.mainFrame.header)
+gra.mainFrame.header.trackBtn = trackBtn -- the Blizzard style places it (Widgets/Style.lua)
 trackBtn:SetScript("OnClick", function()
 	if gra.isTracking then
 		GRA:StopTracking()
@@ -190,6 +191,77 @@ GRA:RegisterEvent("GRA_PERMISSION", "MainFrame_CheckPermissions", function(isAdm
 end)
 
 -----------------------------------------
+-- window size (retail fix-up)
+-----------------------------------------
+-- GRA_A_Variables["frameSize"]: height (shared by all views), raidLogs and archivedLogs (widths),
+-- sheetColumns (date columns of the attendance sheet, which sets its own width from them); nil = default.
+-- A view registers gra.resizeViews[key] = {frame, minWidth(), maxWidth() (optional, nil = screen),
+-- onResized(width), onReset()}.
+-- A view that is not registered (calendar) keeps its width.
+gra.resizeViews = {}
+
+function GRA:GetFrameSize(key)
+	return GRA_A_Variables["frameSize"] and GRA_A_Variables["frameSize"][key]
+end
+
+function GRA:SetFrameSize(key, value)
+	if type(GRA_A_Variables["frameSize"]) ~= "table" then GRA_A_Variables["frameSize"] = {} end
+	GRA_A_Variables["frameSize"][key] = value
+end
+
+-- the narrowest main window that fits its bottom buttons (view buttons on the left, Config on the right)
+function GRA:GetMainButtonsWidth()
+	local w = 8 + configBtn:GetWidth() + 8
+	if buttons["attendanceSheetBtn"]:IsShown() then
+		w = w + buttons["attendanceSheetBtn"]:GetWidth() + 5 + buttons["raidLogsBtn"]:GetWidth() + 5
+			+ buttons["archivedLogsBtn"]:GetWidth() + 10
+	end
+	return math.ceil(w)
+end
+
+local function VisibleView()
+	for _, v in pairs(gra.resizeViews) do
+		if v.frame:IsShown() then return v end
+	end
+end
+
+local function ApplyHeight()
+	gra.mainFrame:SetHeight(GRA:GetFrameSize("height") or gra.size.mainFrame[2])
+end
+
+function GRA:ResetFrameSize()
+	GRA_A_Variables["frameSize"] = {}
+	ApplyHeight()
+	for _, v in pairs(gra.resizeViews) do
+		if v.frame:IsShown() then v.onReset() end
+	end
+end
+
+GRA:CreateResizeGrip(gra.mainFrame, function()
+	local v = VisibleView()
+	local w = gra.mainFrame:GetWidth()
+	if v then return v.minWidth(), gra.size.mainFrame[2], v.maxWidth and v.maxWidth() end
+	return w, gra.size.mainFrame[2], w
+end, function(width, height)
+	GRA:SetFrameSize("height", height > gra.size.mainFrame[2] and height or nil)
+	local v = VisibleView()
+	if v then v.onResized(width) end
+end, GRA.ResetFrameSize, function(width)
+	local v = VisibleView()
+	if v and v.onSizing then v.onSizing(width) end
+end)
+
+-- after a scale change: a window that no longer fits the screen gets its default size, centred
+function GRA:FitMainFrameToScreen()
+	local f = gra.mainFrame
+	local ratio = UIParent:GetEffectiveScale() / f:GetEffectiveScale()
+	if f:GetWidth() <= UIParent:GetWidth() * ratio and f:GetHeight() <= UIParent:GetHeight() * ratio then return end
+	GRA:ResetFrameSize()
+	f:ClearAllPoints()
+	f:SetPoint("CENTER")
+end
+
+-----------------------------------------
 -- script
 -----------------------------------------
 local function EnableMiniMode(f)
@@ -211,6 +283,7 @@ end)
 
 gra.mainFrame:SetScript("OnShow", function(self)
 	GRA:UpdateFont()
+	ApplyHeight()
 	EnableMiniMode(GRA_Variables["minimalMode"])
 	LPP:PixelPerfectPoint(gra.mainFrame)
 

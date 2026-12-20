@@ -16,10 +16,10 @@ function GRA:CreateAttendanceEditor(parent)
     
     local tipText1 = attendanceEditor:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
     tipText1:SetPoint("TOPLEFT", 5, -8)
-    tipText1:SetText("|cff70dd00" .. L["Double-click on the second column: "] .. gra.colors.grey.s .. L["Select attendance status."])
+    tipText1:SetText(gra.colors.accent.s .. L["Double-click on the second column: "] .. gra.colors.grey.s .. L["Select attendance status."])
     local tipText2 = attendanceEditor:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
     tipText2:SetPoint("TOPLEFT", tipText1, "BOTTOMLEFT", 0, -3)
-    tipText2:SetText("|cff70dd00" .. L["Click on the last column: "] .. gra.colors.grey.s .. L["Set notes (not available for alts)."])
+    tipText2:SetText(gra.colors.accent.s .. L["Click on the last column: "] .. gra.colors.grey.s .. L["Set notes (not available for alts)."])
 
     -- raid end time
     local raidStartTimeEditBox, raidEndTimeEditBox, rstConfirmBtn, retConfirmBtn = GRA:CreateRaidHoursEditBox(attendanceEditor,
@@ -58,7 +58,20 @@ function GRA:CreateAttendanceEditor(parent)
     
     local raidHours = attendanceEditor:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
     raidHours:SetPoint("RIGHT", raidStartTimeEditBox, "LEFT", -3, 0)
-    raidHours:SetText(gra.colors.chartreuse.s .. L["Raid Hours"] .. ": ")
+    raidHours:SetText(gra.colors.accent.s .. L["Raid Hours"] .. ": ")
+
+    -- the tips stop before "Raid Hours" (the game font is wider than the old one)
+    local function FitTips()
+        local left, right = tipText1:GetLeft(), raidHours:GetLeft()
+        if not (left and right) then return end
+        for _, tip in ipairs({tipText1, tipText2}) do
+            tip:SetWordWrap(false)
+            tip:SetJustifyH("LEFT")
+            tip:SetWidth(math.max(right - left - 8, 10))
+        end
+    end
+    attendanceEditor:HookScript("OnShow", FitTips)
+    attendanceEditor:HookScript("OnSizeChanged", FitTips)
     
     local scroll = GRA:CreateScrollFrame(attendanceEditor, -41)
     GRA:StylizeFrame(scroll, {0, 0, 0, 0})

@@ -12,4 +12,3 @@ Third-party components keep their own licenses:
                    Libs/Ace3-LICENSE.txt. LibDeflate: zlib license (see its file).
                    LibStub and ChatThrottleLib: public domain.
                    LibDataBroker-1.1, LibDBIcon-1.0: see their files.
-  Media/Fonts/     SWF!T: Media/Fonts/SWF!T___license.txt.

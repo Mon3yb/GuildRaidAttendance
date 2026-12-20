@@ -63,7 +63,7 @@ local function UpdateMemberInfo()
 			end
 		end
 	end
-	membersText:SetText("|cff80FF00" .. L["Members: "] .. "|r" .. members .. "   "
+	membersText:SetText(gra.colors.accent.s .. L["Members: "] .. "|r" .. members .. "   "
 		.. tankIcon .. tank .. "  " .. healerIcon .. healer .. "  " .. dpsIcon .. dps)
 end
 
@@ -83,10 +83,10 @@ local function SetRowPoints()
 	for i = 1, #loaded do
 		loaded[i]:ClearAllPoints()
 		if last then
-			loaded[i]:SetPoint("TOP", last, "BOTTOM", 0, 1)
+			loaded[i]:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, 1)
 			height = height + loaded[i]:GetHeight() - 1
 		else
-			loaded[i]:SetPoint("TOP")
+			loaded[i]:SetPoint("TOPLEFT")
 			height = loaded[i]:GetHeight()
 		end
 		last = loaded[i]
@@ -377,15 +377,18 @@ end
 -----------------------------------------
 -- sheet legend
 -----------------------------------------
-local legendFrame = CreateFrame("Frame", nil, gra.mainFrame.header)
-legendFrame:SetSize(29, 8)
-legendFrame:SetPoint("BOTTOMRIGHT", gra.mainFrame.header.closeBtn, "BOTTOMLEFT", -1, 0)
+-- in the free corner above the Name column (it was in the title bar, next to the close button)
+local legendFrame = CreateFrame("Frame", nil, attendanceFrame)
+legendFrame:SetSize(44, 12)
+legendFrame:SetPoint("TOPLEFT", attendanceFrame, "TOPLEFT", 2, -2)
+legendFrame:SetFrameLevel(9) -- above the header frame, for the tooltip
+legendFrame:EnableMouse(true)
 legendFrame.tex = legendFrame:CreateTexture()
 legendFrame.tex:SetTexture([[Interface\AddOns\GuildRaidAttendance\Media\legend.tga]])
-legendFrame.tex:SetPoint("BOTTOMLEFT")
+legendFrame.tex:SetAllPoints()
 
 legendFrame:SetScript("OnEnter", function(self)
-	GRA_Tooltip:SetOwner(self, "ANCHOR_LEFT", -1, -8)
+	GRA_Tooltip:SetOwner(self, "ANCHOR_RIGHT", 2, 0)
 	GRA_Tooltip:AddLine(L["Legend"])
 	GRA_Tooltip:AddDoubleLine("|cff00FF00" .. L["Green"] .. "|r - |cffFFFFFF" .. L["Present"])
 	GRA_Tooltip:AddLine("|cffFFFF00" .. L["Yellow"] .. "|r - |cffFFFFFF" .. L["Late Arrival / Early Leave"])
@@ -519,9 +522,16 @@ local dateGrids, headerGridsFree = {}, {}
 local allDates, allWeeks, viewOffset = {}, {}, 0
 local builtWeek, builtDay -- the lockout week and the day allDates and the header were made for
 
--- how many date columns the sheet shows (they fit the window): 1 day 16w, 2 days 8w, 3 days 5w, 4 days 4w, 5-7 days 3w
-local function GetVisibleColumns()
+-- how many date columns the sheet shows by default: 1 day 16w, 2 days 8w, 3 days 5w, 4 days 4w, 5-7 days 3w
+local function DefaultColumns()
 	return GetSheetWeeks() * #_G[GRA_R_Config]["raidInfo"]["days"]
+end
+
+local MinColumns -- below: the fewest columns that keep the buttons from overlapping
+
+-- the columns shown: the default, or as many as fit the width the user dragged the window to
+local function GetVisibleColumns()
+	return math.max(GRA:GetFrameSize("sheetColumns") or DefaultColumns(), MinColumns())
 end
 
 local function MaxOffset()
@@ -546,7 +556,8 @@ local function BuildDates()
 	local thisWeek = GRA:GetLockoutsResetDate()
 	local last = GRA:NextDate(thisWeek, 6)
 	-- at least as many weeks as the sheet shows, even without older raid logs
-	local first = GRA:NextDate(thisWeek, -7 * (GetSheetWeeks() - 1))
+	local weeks = math.max(GetSheetWeeks(), math.ceil(GetVisibleColumns() / math.max(#_G[GRA_R_Config]["raidInfo"]["days"], 1)))
+	local first = GRA:NextDate(thisWeek, -7 * (weeks - 1))
 	for d in pairs(_G[GRA_R_RaidLogs]) do
 		if type(d) == "string" and #d == 8 and d < first then first = d end
 	end
@@ -613,11 +624,40 @@ local function CreateDateHeader()
 	FillHeader()
 end
 
+-- the vertical lines between the date cells: one texture per column for all rows (the cells have no
+-- borders, see GRA:CreateDateCell). They lie on the scroll content, under the rows.
+local columnLines = {}
+local function UpdateColumnLines()
+	local content = attendanceFrame.scrollFrame.content
+	local n = GRA_Variables["minimalMode"] and 0 or #dateGrids
+	local x = gra.size.grid_name - 1
+	for _, key in ipairs({"AR_30", "AR_60", "AR_90", "AR_Season", "AR_Lifetime", "Sit_Out"}) do
+		if GRA_Variables["columns"][key] then x = x + gra.size.grid_others - 1 end
+	end
+	local count = n > 0 and n + 1 or 0
+	for i = 1, count do
+		local line = columnLines[i]
+		if not line then
+			line = content:CreateTexture(nil, "BACKGROUND")
+			line:SetColorTexture(0, 0, 0, 1)
+			line:SetWidth(1)
+			columnLines[i] = line
+		end
+		local lx = x + (i - 1) * (gra.size.grid_dates - 1)
+		line:ClearAllPoints()
+		line:SetPoint("TOPLEFT", content, "TOPLEFT", lx, 0)
+		line:SetPoint("BOTTOMLEFT", content, "BOTTOMLEFT", lx, 0)
+		line:Show()
+	end
+	for i = count + 1, #columnLines do columnLines[i]:Hide() end
+end
+
+local sheetFixedWidth
 function GRA:SetColumns()
 	if GRA:Getn(_G[GRA_R_Roster]) == 0 then return end
 	
-	-- set point left, align left
-	LPP:PixelPerfectPoint(gra.mainFrame)
+	-- set point left, align left (not while the corner is dragged: it would move the window)
+	if not gra.mainFrame.isSizing then LPP:PixelPerfectPoint(gra.mainFrame) end
 	-- re-set mainFrame width
 	-- local width = GRA:Round(dateGrids[#dateGrids]:GetRight() - nameText:GetLeft() + 16)
 	-- local width2 = 75+(45*3)-3+16+(#dateGrids*30)-#dateGrids
@@ -692,8 +732,11 @@ function GRA:SetColumns()
 	if dateGrids[1] then
 		dateGrids[1]:SetPoint("BOTTOMLEFT", lastColumn, "BOTTOMRIGHT", -1, 0)
 	end
+	UpdateColumnLines()
+	-- the width without the date columns, to turn a dragged width into a column count
+	sheetFixedWidth = newWidth - #dateGrids * (gra.size.grid_dates - 1)
 	-- set width
-	if attendanceFrame:IsVisible() then gra.mainFrame:SetWidth(newWidth) end
+	if attendanceFrame:IsVisible() and not gra.mainFrame.isSizing then gra.mainFrame:SetWidth(newWidth) end
 end
 
 -----------------------------------------
@@ -889,7 +932,7 @@ local function EmptyCellTooltip(g)
 	GRA_Tooltip:AddLine(GRA:FormatDate(d))
 	GRA_Tooltip:AddLine(L["No raid log on this day."], 1, 1, 1)
 	if CanCreateLog(d) then
-		GRA_Tooltip:AddLine(gra.colors.chartreuse.s .. L["Double-click to create one."])
+		GRA_Tooltip:AddLine(gra.colors.accent.s .. L["Double-click to create one."])
 	elseif d > GRA:Date() then
 		GRA_Tooltip:AddLine(gra.colors.grey.s .. L["This day is still ahead."])
 	end
@@ -1557,7 +1600,7 @@ function GRA:ShowAttendanceSheet()
 	end
 
 	-- schedule changed (mainFrame's width changed) may cause frame not pixel perfect, fix it!
-	LPP:PixelPerfectPoint(gra.mainFrame)
+	if not gra.mainFrame.isSizing then LPP:PixelPerfectPoint(gra.mainFrame) end
 end
 
 local function EnableMiniMode(f)
@@ -1698,3 +1741,66 @@ function attendanceFrame:Resize()
 	thisWeekBtn:SetSize(gra.size.button_refresh[1] + 10, gra.size.button_refresh[2])
 	datePicker:Resize(gra.size.button_datePicker_outter[1], gra.size.button_datePicker_outter[2], gra.size.button_datePicker_inner[1], gra.size.button_datePicker_inner[2])
 end
+
+-----------------------------------------
+-- window size (retail fix-up)
+-----------------------------------------
+-- The sheet's width comes from its columns: a dragged width becomes a number of date columns
+-- (at least 4), and the window then snaps to fit them. Minimal mode has no dates: width locked.
+local MIN_COLUMNS = 4
+
+-- the narrowest window that fits the status line (members on the left, buttons on the right) and the
+-- main window's bottom buttons
+local function MinSheetWindowWidth()
+	local right = 0
+	for _, w in ipairs({thisWeekBtn, datePicker, refreshBtn}) do
+		if w:IsShown() then right = right + w:GetWidth() - 1 end
+	end
+	if formerCB:IsShown() then right = right + 8 + formerCB.label:GetStringWidth() + formerCB:GetWidth() end
+	local status = 8 + 2 + membersText:GetStringWidth() + 10 + right + 8
+	return math.ceil(math.max(status, GRA:GetMainButtonsWidth()))
+end
+
+-- the fewest date columns: 4, or more if the window would be too narrow for its buttons
+MinColumns = function()
+	if not sheetFixedWidth then return MIN_COLUMNS end
+	local colW = gra.size.grid_dates - 1
+	return math.max(MIN_COLUMNS, math.ceil((MinSheetWindowWidth() - sheetFixedWidth) / colW))
+end
+
+-- date columns that fit a window width (rounded to the nearest whole column)
+local function ColumnsForWidth(width)
+	return math.max(math.floor((width - sheetFixedWidth) / (gra.size.grid_dates - 1) + .5), MinColumns())
+end
+gra.resizeViews["attendance"] = {
+	frame = attendanceFrame,
+	minWidth = function()
+		if GRA_Variables["minimalMode"] or not sheetFixedWidth then return gra.mainFrame:GetWidth() end
+		return sheetFixedWidth + MinColumns() * (gra.size.grid_dates - 1)
+	end,
+	maxWidth = function()
+		if GRA_Variables["minimalMode"] or not sheetFixedWidth then return gra.mainFrame:GetWidth() end
+	end,
+	-- while dragging: the columns follow the width (the window snaps to them when let go)
+	onSizing = function(width)
+		if GRA_Variables["minimalMode"] or not sheetFixedWidth then return end
+		local columns = ColumnsForWidth(width)
+		if columns ~= GetVisibleColumns() then
+			GRA:SetFrameSize("sheetColumns", columns ~= DefaultColumns() and columns or nil)
+			GRA:ShowAttendanceSheet()
+		end
+	end,
+	onResized = function(width)
+		if not GRA_Variables["minimalMode"] and sheetFixedWidth then
+			local columns = ColumnsForWidth(width)
+			GRA:SetFrameSize("sheetColumns", columns ~= DefaultColumns() and columns or nil)
+		end
+		GRA:ShowAttendanceSheet()
+	end,
+	onReset = function() GRA:ShowAttendanceSheet() end,
+}
+
+-- a taller or shorter window (dragged in another view too) needs new month lines
+attendanceFrame:HookScript("OnSizeChanged", function()
+	if #dateGrids > 0 then UpdateMonthBand() end
+end)

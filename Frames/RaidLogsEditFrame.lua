@@ -49,7 +49,7 @@ local function CreateRaidLogsEditFrame(parent)
 
 	-- note section
 	local noteSection = raidLogsEditFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-	noteSection:SetText("|cff80FF00"..L["Note"].."|r")
+	noteSection:SetText(gra.colors.accent.s ..L["Note"].."|r")
 	noteSection:SetPoint("TOPLEFT", 5, -20)
 	GRA:CreateSeparator(raidLogsEditFrame, noteSection)
 
@@ -83,7 +83,7 @@ local function CreateRaidLogsEditFrame(parent)
 
 	-- raid hours section
 	local rhSection = raidLogsEditFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-	rhSection:SetText("|cff80FF00"..L["Raid Hours"].."|r")
+	rhSection:SetText(gra.colors.accent.s ..L["Raid Hours"].."|r")
 	rhSection:SetPoint("BOTTOMLEFT", 5, 60)
 	GRA:CreateSeparator(raidLogsEditFrame, rhSection)
 
@@ -103,11 +103,11 @@ local function CreateRaidLogsEditFrame(parent)
 	raidLogsEditFrame.retEditBox:SetPoint("BOTTOMRIGHT", raidLogsEditFrame, -25, 30)
 	
 	local startText = raidLogsEditFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-	startText:SetText(gra.colors.chartreuse.s .. L["Start"])
+	startText:SetText(gra.colors.accent.s .. L["Start"])
 	startText:SetPoint("RIGHT", raidLogsEditFrame.rstEditBox, "LEFT", -5, 0)
 	
 	local endText = raidLogsEditFrame:CreateFontString(nil, "OVERLAY", "GRA_FONT_SMALL")
-	endText:SetText(gra.colors.chartreuse.s .. L["End"])
+	endText:SetText(gra.colors.accent.s .. L["End"])
 	endText:SetPoint("RIGHT", raidLogsEditFrame.retEditBox, "LEFT", -5, 0)
 	
 	-- button

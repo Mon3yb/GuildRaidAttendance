@@ -9,7 +9,7 @@ MIT licensed. Details of every change since the original r97: RETAIL-FIXUP.md.
   `Media/`, `Libs/`, `LICENSE.txt`, `NOTICE.txt`.
 - Dev-only files are on the `ignore` list in `.pkgmeta` and never ship: README.md,
   RETAIL-FIXUP.md, REVIEW.md, TESTING.md, DataStructure.txt, ChangeLog (the original author's
-  history up to r91), CLAUDE.md, .todo, `tools/`, unused Media/Help images. Add new dev files
+  history up to r91), CLAUDE.md, .todo, `tools/`. Add new dev files
   to that list.
 - Libraries are packager externals (`.pkgmeta`), not in git: LibStub, CallbackHandler-1.0,
   AceComm-3.0, AceSerializer-3.0, LibDataBroker-1.1, LibDBIcon-1.0, LibDeflate. Only `Libs/LibGuildNotes.lua` and `Libs/LibPixelPerfect.lua` are committed: they
