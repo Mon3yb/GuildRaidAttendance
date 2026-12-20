@@ -12,8 +12,7 @@ MIT licensed. Details of every change since the original r97: RETAIL-FIXUP.md.
   history up to r91), CLAUDE.md, .todo, `tools/`, unused Media/Help images. Add new dev files
   to that list.
 - Libraries are packager externals (`.pkgmeta`), not in git: LibStub, CallbackHandler-1.0,
-  AceComm-3.0, AceSerializer-3.0, LibDataBroker-1.1, LibDBIcon-1.0, LibSmoothStatusBar-1.0,
-  LibDeflate. Only `Libs/LibGuildNotes.lua` and `Libs/LibPixelPerfect.lua` are committed: they
+  AceComm-3.0, AceSerializer-3.0, LibDataBroker-1.1, LibDBIcon-1.0, LibDeflate. Only `Libs/LibGuildNotes.lua` and `Libs/LibPixelPerfect.lua` are committed: they
   were modified for this addon (minor versions 2 and 3). `Libs/Ace3-LICENSE.txt` is kept for
   NOTICE.txt. A plain checkout has no libraries and does not load in game: build it.
 
